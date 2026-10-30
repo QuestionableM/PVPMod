@@ -1,0 +1,32 @@
+{
+   "harvestableSetList": [
+      {
+			"categories": [ "HVS/Resources/Trees", "HVS/Resources/All", "Environment/Survival/Meadow", "Environment/Survival/Forest" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/trees.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Resources/Trees", "HVS/Resources/All", "Environment/Survival/Burntforerst" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/burntforest.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Resources/Rocks", "Environment/Survival/Meadow" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/stones.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Fences" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/fences.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Fillers" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/fillers.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Resources/Farmables", "HVS/Resources/All" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/farmables.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Remains" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/remains.harvestableset"
+		}
+   ]
+}

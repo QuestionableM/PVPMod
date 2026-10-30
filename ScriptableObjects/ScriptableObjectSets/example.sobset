@@ -1,0 +1,38 @@
+{
+	"scriptableObjectList": [
+		{
+			"filename": "$GAME_DATA/Scripts/game/managers/EffectManager.lua",
+			"classname": "EffectManager",
+			"uuid": "b29621ac-e4b2-450e-a849-163e359a9a62",
+			"singleton" : true
+		},
+		{
+			"filename": "$GAME_DATA/Scripts/game/managers/RenderSettingsManager.lua",
+			"classname": "RenderSettingsManager",
+			"uuid": "54563daa-dd25-4f43-9e49-7e58bd59f66a"
+		},
+		{	
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/AmbienceManager.lua",
+			"classname": "AmbienceManager",
+			"uuid": "635b5d17-fa35-4591-82ec-358da595bac0"
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/RayProjectileManager.lua",
+			"classname": "RayProjectileManager",
+			"uuid": "8504131e-8f58-4d25-beab-3bc996b7a95e"
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/CablebotManager.lua",
+			"classname": "CablebotManager",
+			"uuid": "cd61bf99-2669-4961-8f8c-d09dadb65091",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/scriptableObjects/GlowstickManager.lua",
+			"classname": "GlowstickManager",
+			"name": "glowstick_manager",
+			"uuid": "b87ed2da-397b-40cd-8d82-1c26e7e6ddbf",
+			"singleton" : true
+		}
+	]
+}

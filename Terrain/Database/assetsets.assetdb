@@ -1,0 +1,46 @@
+{
+   "assetSetList": [
+      {
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Rocks.assetset",
+			"categories": [ "Type/Rocks", "Environment/Survival/Meadow", "Environment/Survival/Forest" ]
+		},
+      {
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Foliage.assetset",
+			"categories": [ "Type/Foliage", "Environment/Survival/Meadow" ]
+		},
+      {
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/menu.assetset",
+			"categories": [ "Environment/Special/Menu" ],
+			"hidden": true
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/manmade.assetset",
+			"categories": [ "Environment/Classic/Manmade" ]
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/forest.assetset",
+			"categories": [ "Environment/Classic/Forest" ]
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/foliage.assetset",
+			"categories": [ "Type/Foliage", "Environment/Survival/Meadow", "Environment/Survival/Forest" ]
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/smallstone.assetset",
+			"categories": [ "NeedsSorting", "Type/Rocks" ]
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/rocks.assetset",
+			"categories": [ "NeedsSorting", "Type/Rocks" ]
+		},
+		{
+			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/racetrack.assetset",
+			"categories": [ "Type/Misc" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Water.assetset",
+			"categories": [ "Type/Special/Water" ],
+			"hidden": true
+		}
+   ]
+}

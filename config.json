@@ -1,0 +1,11 @@
+{
+	"baseGameContent": "None",
+	"gameScript" : {
+		"class" : "PVPGame",
+		"file" : "$CONTENT_DATA/Scripts/PVPGame.lua"
+	},
+	"playerScript" : {
+		"class" : "PVPPlayer",
+		"file" : "$CONTENT_DATA/Scripts/PVPPlayer.lua"
+	}
+}
