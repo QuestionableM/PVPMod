@@ -1,4 +1,4 @@
-dofile( "$GAME_DATA/Scripts/game/BasePlayer.lua" )
+dofile( "$CONTENT_DATA/Scripts/PVPBasePlayer.lua" )
 dofile( "$SURVIVAL_DATA/Scripts/game/managers/QuestManager.lua" )
 dofile( "$SURVIVAL_DATA/Scripts/game/survival_constants.lua" )
 dofile( "$SURVIVAL_DATA/Scripts/game/util/Timer.lua" )
@@ -9,7 +9,7 @@ dofile( "$SURVIVAL_DATA/Scripts/game/managers/TutorialManager.lua" )
 ---@class PVPPlayer : PlayerClass
 ---@field sv table
 ---@field cl table
-PVPPlayer = class( BasePlayer )
+PVPPlayer = class( PVPBasePlayer )
 
 local StatsTickRate = 40
 
@@ -121,7 +121,6 @@ local function SetBarWidth( panel, name, value, max )
 	panel.index[name].Visible = value > 0
 end
 
-
 function PVPPlayer.server_onCreate( self )
 	self.sv = {}
 	self.sv.saved = self.storage:load()
@@ -144,14 +143,14 @@ function PVPPlayer.server_onCreate( self )
 	if self.sv.saved.inChemical == nil then self.sv.saved.inChemical = false end
 	if self.sv.saved.inOil == nil then self.sv.saved.inOil = false end
 	if self.sv.saved.stats.perks == nil then self.sv.saved.stats.perks = {} end
-	
+
 	-- Cleanup deprecated
 	self.sv.saved.tutorialsWatched = nil
 
 	self.storage:save( self.sv.saved )
 
 	self.player.publicData.perks = self.sv.saved.stats.perks
-	
+
 	self:sv_init()
 	self.network:setClientData( self.sv.saved )
 end
@@ -320,8 +319,9 @@ local ToolTutorialMap = {
 	[tostring(ITEMS.tool_weld)] = TutorialEvent.Weld,
 }
 
-function PVPPlayer.client_onFixedUpdate( self, dt )
+function PVPPlayer:client_onFixedUpdate(dt)
 	BasePlayer.client_onFixedUpdate( self, dt )
+
 	if self.player == sm.localPlayer.getPlayer() then
 		if self.cl.stats then
 			if self.cl.hpHistory == nil then
@@ -350,26 +350,8 @@ function PVPPlayer.client_onFixedUpdate( self, dt )
 	end
 end
 
-function PVPPlayer.cl_localPlayerUpdate( self, dt )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	BasePlayer.cl_localPlayerUpdate( self, dt )
+function PVPPlayer:cl_localPlayerUpdate(dt)
+	BasePlayer.cl_localPlayerUpdate(self, dt)
 
 	local character = self.player:getCharacter()
 	if character and not self.cl.isConscious then
@@ -552,27 +534,6 @@ function PVPPlayer.cl_localPlayerUpdate( self, dt )
 			self.cl.oxygenPanelGui:render( OxygenPanelGui.root )
 		end
 	end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 end
 
 function PVPPlayer.client_onInteract( self, character, state )
@@ -594,26 +555,6 @@ end
 
 function PVPPlayer.server_onFixedUpdate(self, dt)
 	BasePlayer.server_onFixedUpdate(self, dt)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 	-- Delays the respawn so clients have time to fade to black
 	if self.sv.respawnDelayTimer then
@@ -665,7 +606,7 @@ function PVPPlayer.server_onFixedUpdate(self, dt)
 				self.sv.drownTimer:tick()
 				if self.sv.drownTimer:done() then
 					if self.sv.saved.isConscious then
-						self:sv_takeDamage( DrownDamage, "drown" )
+						self:sv_takeDamage(DrownDamage, "drown")
 					end
 					self.sv.drownTimer:start( DrownDamageCooldown )
 				end
@@ -679,7 +620,7 @@ function PVPPlayer.server_onFixedUpdate(self, dt)
 		end
 	end
 
-	if character and self.sv.saved.isConscious and not g_godMode then
+	if character and self.sv.saved.isConscious then
 		self.sv.statsTimer:tick()
 		self.sv.recoveryInterruptionTimer:tick()
 		if self.sv.statsTimer:done() and self.sv.recoveryInterruptionTimer:done() then
@@ -694,38 +635,6 @@ function PVPPlayer.server_onFixedUpdate(self, dt)
 			self.network:setClientData( self.sv.saved )
 		end
 	end
-	--Achievement checks
-	if character then
-		if sm.exists(character) and character:isSeated() then
-			local lockingInteractable = character:getLockingInteractable()
-			if lockingInteractable and sm.exists(lockingInteractable) and lockingInteractable:hasSeat() then
-				local lockingBody = lockingInteractable:getBody()
-
-				local bodyIsNotOnLift = lockingBody and sm.exists(lockingBody) and not lockingBody:isOnLift()
-				if bodyIsNotOnLift then
-					local currentSeatedSpeed = math.floor(character:getVelocity():length())
-					if currentSeatedSpeed >= AchievementVelocityTarget then
-						sm.achievement.setf("47dbcdb0-8155-442a-953a-0f7a5baeffc3",currentSeatedSpeed,{ self.player:getId() })
-					end
-				end
-			end
-		end
-	end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 end
 
 local ConnectableTutorialMap = {
@@ -857,11 +766,6 @@ function PVPPlayer.server_onInventoryChanges( self, container, changes )
 		RecipeManager.Sv_UnlockRecipe( tostring( ITEMS.obj_resource_refinedcrystal ), g_survivalDev == true )
 	end
 
-	for _, item in ipairs(changes) do
-		if item.difference > 0 then
-			sm.achievement.addi( tostring( item.uuid ), item.difference, { self.player.id } )
-		end
-	end
 	self.network:sendToClient(self.player, "cl_n_onInventoryChanges", { container = container, changes = changes })
 end
 
@@ -933,10 +837,17 @@ local function GetDamageEvent( source )
 	return "impact"
 end
 
-function PVPPlayer.sv_takeDamage( self, damage, source, typeUuid )
-	if self.cl.cameraState == CameraState.CUTSCENE then
+function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
+	-- Cheat prevention
+	if type(damage) ~= "number" or (sourceType ~= nil and type(sourceType) ~= "string") then
 		return
 	end
+
+	-- Disable damage when PVP is not enabled
+	if not g_pvpEnabled or damage <= 0 then
+		return
+	end
+
 	if typeUuid and g_trashbotBulletHellProjectiles[tostring( typeUuid )] then
 		if not self.sv.trashbotBhDamageCooldownEndTick or sm.game.getCurrentTick() > self.sv.trashbotBhDamageCooldownEndTick then
 			self.sv.trashbotBhDamageCooldownEndTick = sm.game.getCurrentTick() + TrashbotBhDamageCooldownTicks
@@ -945,59 +856,41 @@ function PVPPlayer.sv_takeDamage( self, damage, source, typeUuid )
 		end
 	end
 
-	if damage > 0 then
-		damage = damage * GetDifficultySettings().playerTakeDamageMultiplier
-		local character = self.player:getCharacter()
-		if not character then
-			return
+	local character = self.player.character
+	if not character or not sm.exists(character) then
+		return
+	end
+
+	if self.sv.damageCooldown:done() and self.sv.saved.isConscious then
+		self.sv.saved.stats.hp = math.max( self.sv.saved.stats.hp - damage, 0 )
+		self.sv.recoveryInterruptionTimer:start( HpRecoveryInterruptionTicks )
+
+		if sourceType then
+			self.network:sendToClients("cl_n_onEvent", { event = GetDamageEvent( sourceType ), pos = character:getWorldPosition(), damage = damage * 0.01 })
+		else
+			self.player:sendCharacterEvent( "hit" )
 		end
 
-		if not g_godMode and self.sv.damageCooldown:done() then
-			if self.sv.saved.isConscious then
-				self.sv.saved.stats.hp = math.max( self.sv.saved.stats.hp - damage, 0 )
-				self.sv.recoveryInterruptionTimer:start( HpRecoveryInterruptionTicks )
-
-				if source then
-					local event = GetDamageEvent( source )
-					self.network:sendToClients( "cl_n_onEvent", { event = event, pos = character:getWorldPosition(), damage = damage * 0.01 } )
-				else
-					self.player:sendCharacterEvent( "hit" )
-				end
-
-
-
-
-					if self.sv.saved.stats.hp <= 0 then
-						self.sv.respawnInteractionAttempted = false
-						self.sv.saved.isConscious = false
-						self:sv_clearPerks()
-						character:setTumbling( true )
-						character:setDowned( true )
-						sm.effect.playEffect( "Mechanic - Ko", character.worldPosition )
-						self:sv_dropCarryItem()
-					end
-
-
-
-
-
-
-
-
-
-
-				self.storage:save( self.sv.saved )
-				self.network:setClientData( self.sv.saved )
-			end
+		if self.sv.saved.stats.hp <= 0 then
+			self.sv.respawnInteractionAttempted = false
+			self.sv.saved.isConscious = false
+			self:sv_clearPerks()
+			character:setTumbling( true )
+			character:setDowned( true )
+			sm.effect.playEffect( "Mechanic - Ko", character.worldPosition )
+			self:sv_dropCarryItem()
 		end
 
-		local isSeatSafeDamage = SeatSafeDamageSources[source] or false
-		if not isSeatSafeDamage then
-			if self.sv.saved.isConscious then
-				local lockingInteractable = character:getLockingInteractable()
-				if lockingInteractable and lockingInteractable:hasSeat() then
-					lockingInteractable:setSeatCharacter( character )
-				end
+		self.storage:save( self.sv.saved )
+		self.network:setClientData( self.sv.saved )
+	end
+
+	local isSeatSafeDamage = SeatSafeDamageSources[sourceType] or false
+	if not isSeatSafeDamage then
+		if self.sv.saved.isConscious then
+			local lockingInteractable = character:getLockingInteractable()
+			if lockingInteractable and lockingInteractable:hasSeat() then
+				lockingInteractable:setSeatCharacter( character )
 			end
 		end
 	end
@@ -1207,7 +1100,7 @@ function PVPPlayer.sv_e_eat( self, edibleParams )
 			self:sv_restoreHealth( hp )
 		else
 			-- Passing fatigue here in order to play HurtHunger audio
-			self:sv_takeDamage( math.abs( hp ), "fatigue" )
+			self:sv_takeDamage( math.abs( hp ), nil, "fatigue" )
 		end
 	end
 	if edibleParams.grantPerk then
@@ -1227,9 +1120,6 @@ function PVPPlayer.sv_e_feed( self, params )
 				self.sv.saved.hasRevivalItem = true
 				self.player:sendCharacterEvent( "baguette" )
 				self.network:setClientData( self.sv.saved )
-				if params.fromBabywoc then
-					sm.achievement.seti( "63192fc7-41ae-4a7c-8d1e-294012bcdf32", 1, { self.player.id } )
-				end
 			end
 		end
 	end
@@ -1265,22 +1155,6 @@ function PVPPlayer.sv_grantPerk( self )
 	end
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function PVPPlayer.sv_clearPerks( self )
 	if self.sv.saved.stats.perks[PVPPlayer.Perks.BonusHealth] then
 		self.sv.saved.stats.maxhp = MaxHp
@@ -1289,9 +1163,6 @@ function PVPPlayer.sv_clearPerks( self )
 	self.sv.saved.stats.perks = {}
 	if self.player.publicData then
 		self.player.publicData.perks = {}
-
-
-
 	end
 end
 

@@ -1,20 +1,48 @@
-dofile( "$SURVIVAL_DATA/Scripts/game/managers/UnitManager.lua" )
-dofile( "$GAME_DATA/Scripts/game/managers/KinematicManager.lua" )
-dofile( "$SURVIVAL_DATA/Scripts/game/managers/WorldManager.lua" )
+dofile("$GAME_DATA/Scripts/game/managers/KinematicManager.lua")
+dofile("$GAME_DATA/Scripts/game/managers/WeatherManager.lua")
+
+dofile("$SURVIVAL_DATA/Scripts/game/managers/WorldManager.lua")
+dofile("$SURVIVAL_DATA/Scripts/game/managers/UnitManager.lua")
+
+dofile("$CONTENT_DATA/Scripts/ScriptLocalization.lua")
 dofile("$CONTENT_DATA/Scripts/PVPRespawnManager.lua")
+dofile("$CONTENT_DATA/Scripts/PVPGameCommands.lua")
 
 ---@class PVPGame : GameClass
 ---@field sv table
 PVPGame = class( nil )
+PVPGame.enableLimitedInventory = false
+PVPGame.enableRestrictions = true
+PVPGame.enableFuelConsumption = false
+PVPGame.enableAmmoConsumption = false
+PVPGame.enableUpgrade = true
+PVPGame.enableRecipes = false
+
+local TimeSyncInterval = 400
+
+if g_pvpEnabled == nil then
+    g_pvpEnabled = false
+    g_pvpTeams = {}
+end
 
 function PVPGame:server_onCreate()
     self.sv = {}
 	self.sv.saved = self.storage:load()
     if self.sv.saved == nil then
 		self.sv.saved = {}
-		self.sv.saved.world = sm.world.createWorld( "$CONTENT_DATA/Scripts/World.lua", "World" )
+		self.sv.saved.world = sm.world.createWorld( "$CONTENT_DATA/Scripts/CustomWorld.lua", "HubWorld" )
 		self.storage:save( self.sv.saved )
 	end
+
+    self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)
+    if not self.sv.time then
+        self.sv.time = { timeOfDay = 0.5, timeProgress = false }
+    end
+    self.sv.timeSyncTick = 0
+
+    if not sm.exists(self.sv.saved.world) then
+        sm.world.loadWorld(self.sv.saved.world)
+    end
 
     g_kinematicManager = KinematicManager()
 	g_kinematicManager:sv_onCreate()
@@ -30,6 +58,8 @@ function PVPGame:server_onCreate()
 
     WorldManager.Sv_OnCreate()
 
+    self.sv.weatherManager = sm.scriptableObject.createScriptableObject( sm.uuid.new( "46e23051-c20b-4929-9df1-7f4f838a3802" ), { permanentForecast = "CloudyDay", resetForecast = true } )
+
     self:loadCraftingRecipes()
 end
 
@@ -38,12 +68,10 @@ function PVPGame:client_onCreate()
 		self:loadCraftingRecipes()
 	end
 
-    sm.game.bindChatCommand("/customWorld", { { "string", "WorldPath", false } }, "client_onChatCommand", "Creates a custom world")
-    sm.game.bindChatCommand("/pvp", { { "bool", "Enabled", true } }, "client_onChatCommand", "Enables or disables the PVP")
+    RegisterPVPGameCommands()
 
     self.cl = {}
-
-    WorldManager.Cl_OnCreate()
+    self.cl.time = { timeOfDay = 0.5, timeProgress = false }
     self.cl.renderManager = sm.clientScriptableObject.createScriptableObject( sm.uuid.new( "54563daa-dd25-4f43-9e49-7e58bd59f66a" ) )
 
     if g_respawnManager == nil then
@@ -68,6 +96,8 @@ function PVPGame:client_onCreate()
 	g_boomboxTransmitter = sm.effect.createEffect( "Boombox - Transmitter" )
 	g_boomboxTransmitter:setWorldAny()
 
+    WorldManager.Cl_OnCreate()
+
     self.cl.compassEnabled = sm.game.getSettingBoolean( "CompassHud" )
 	g_compassHud = sm.gui.createCompassHudGui()
 	assert(g_compassHud)
@@ -89,6 +119,13 @@ function PVPGame:client_onFixedUpdate(dt)
 	end
 end
 
+function PVPGame:client_onUpdate(dt)
+    if self.cl.time.timeProgress then
+		self.cl.time.timeOfDay = self.cl.time.timeOfDay + ( dt / DAYCYCLE_TIME )
+	end
+	self:cl_updateTimeOfDay()
+end
+
 function PVPGame:cl_compassHudEnable(enable)
 	if enable == true then
 		g_compassHud:open()
@@ -97,7 +134,46 @@ function PVPGame:cl_compassHudEnable(enable)
 	end
 end
 
+function PVPGame:client_onClientDataUpdate(clientData)
+    self.cl.time = clientData.time
+    self:cl_updateTimeOfDay()
+end
+
+function PVPGame:cl_updateTimeOfDay()
+	local timeOfDay = math.fmod( self.cl.time.timeOfDay, 1 )
+	sm.game.setTimeOfDay( timeOfDay )
+
+	local index = 1
+	while index < #DAYCYCLE_LIGHTING_TIMES and timeOfDay >= DAYCYCLE_LIGHTING_TIMES[index + 1] do
+		index = index + 1
+	end
+
+	local light = DAYCYCLE_LIGHTING_VALUES[index]
+	if index < #DAYCYCLE_LIGHTING_TIMES then
+		local fraction = ( timeOfDay - DAYCYCLE_LIGHTING_TIMES[index] ) / ( DAYCYCLE_LIGHTING_TIMES[index + 1] - DAYCYCLE_LIGHTING_TIMES[index] )
+		light = sm.util.lerp( DAYCYCLE_LIGHTING_VALUES[index], DAYCYCLE_LIGHTING_VALUES[index + 1], fraction )
+	end
+	sm.render.setOutdoorLighting( light )
+
+	if WeatherManager.Get() then
+		WeatherManager.Get():cl_setTimeOfDay( self.cl.time.timeOfDay )
+	end
+end
+
 function PVPGame:server_onFixedUpdate(dt)
+    if self.sv.time.timeProgress then
+        self.sv.time.timeOfDay = self.sv.time.timeOfDay + ( dt / DAYCYCLE_TIME )
+    end
+
+    WeatherManager.Sv_SetTimeOfDay( self.sv.time.timeOfDay )
+
+    self.sv.timeSyncTick = self.sv.timeSyncTick + 1
+	if self.sv.timeSyncTick >= TimeSyncInterval then
+		self.sv.timeSyncTick = 0
+		sm.storage.save( STORAGE_CHANNEL_TIME, self.sv.time )
+		self.network:setClientData( { time = self.sv.time } )
+	end
+
     g_unitManager:sv_onFixedUpdate()
 
     if g_respawnManager then
@@ -106,7 +182,7 @@ function PVPGame:server_onFixedUpdate(dt)
 end
 
 function PVPGame:server_onCreateWorld(data)
-    if self.sv.saved.world then
+    if sm.exists(self.sv.saved.world) then
         self.sv.saved.world:destroy()
     end
 
@@ -144,44 +220,16 @@ function PVPGame.sv_createNewPlayer( self, world, x, y, player )
 end
 
 function PVPGame:client_onChatCommand(args)
-    if args[1] == "/customWorld" then
-        local worldContentPath = "$CONTENT_" .. args[2]
-        local success, data = pcall(sm.json.open, worldContentPath .. "/description.json")
-        if not success then
-            return
-        end
+    HandleGameClientCallback(self, args)
+end
 
-        local finalWorldFile = worldContentPath .. "/" .. data.name .. ".world"
-        local success2, data2 = pcall(sm.json.open, finalWorldFile)
-        if not success2 then
-            return
-        end
-
-        local minX = 0
-        local minY = 0
-        local maxX = 0
-        local maxY = 0
-
-        for k, v in pairs(data2.cellData) do
-            minX = math.min( v.x, minX )
-            minY = math.min( v.y, minY )
-            maxX = math.max( v.x, maxX )
-            maxY = math.max( v.y, maxY )
-        end
-
-        if sm.json.fileExists(finalWorldFile) then
-            self.network:sendToServer("server_onCreateWorld", { world = finalWorldFile, minX = minX, minY = minY, maxX = maxX, maxY = maxY })
-        end
-    elseif args[1] == "/pvp" then
-        if args[2] ~= nil then
-            self.sv.pvpEnabled = args[2]
-        else
-            self.sv.pvpEnabled = not self.sv.pvpEnabled
-        end
-    end
+function PVPGame:server_onChatCommand(args, caller)
+    HandleGameServerCallback(self, args, caller)
 end
 
 function PVPGame:server_onPlayerJoined(player, isNewPlayer)
+    WeatherManager.Sv_PlayerJoined( player )
+
     if isNewPlayer then
         if not sm.exists( self.sv.saved.world ) then
             sm.world.loadWorld( self.sv.saved.world )
@@ -193,4 +241,16 @@ end
 function PVPGame:sv_createPlayerCharacter(world, x, y, player, params)
     local character = sm.character.createCharacter( player, world, sm.vec3.new( 32, 32, 5 ), 0, 0 )
 	player:setCharacter( character )
+end
+
+function PVPGame:client_showMessage(args)
+    local stringTag = args[1]
+    local stringFormatArgs = args[2]
+
+    local finalMessage = PVPLocalizationGetMessageFromTag(stringTag, stringFormatArgs)
+    if finalMessage == nil then
+        return
+    end
+
+    sm.gui.chatMessage(finalMessage)
 end

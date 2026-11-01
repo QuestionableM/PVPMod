@@ -17,6 +17,18 @@
 			"uuid": "635b5d17-fa35-4591-82ec-358da595bac0"
 		},
 		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/WorldMarkerManager.lua",
+			"classname": "WorldMarkerManager",
+			"uuid": "bfd21a07-0b23-48ae-8cbe-f7aff973c775",
+			"singleton" : true
+		},
+		{
+			"filename": "$GAME_DATA/Scripts/game/managers/NotificationManager.lua",
+			"classname": "NotificationManager",
+			"uuid": "6923f55c-ce1f-414b-bd1d-3c5c94f703ff",
+			"singleton" : true
+		},
+		{
 			"filename": "$SURVIVAL_DATA/Scripts/game/managers/RayProjectileManager.lua",
 			"classname": "RayProjectileManager",
 			"uuid": "8504131e-8f58-4d25-beab-3bc996b7a95e"
@@ -32,6 +44,29 @@
 			"classname": "GlowstickManager",
 			"name": "glowstick_manager",
 			"uuid": "b87ed2da-397b-40cd-8d82-1c26e7e6ddbf",
+			"singleton" : true
+		},
+		{
+			"filename": "$GAME_DATA/Scripts/game/managers/WeatherManager.lua",
+			"classname": "WeatherManager",
+			"uuid": "46e23051-c20b-4929-9df1-7f4f838a3802"
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/RecipeManager.lua",
+			"classname": "RecipeManager",
+			"uuid": "6d92377e-b496-4819-8a94-6ee6791b10cb",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/AttachedFireManager.lua",
+			"classname": "AttachedFireManager",
+			"uuid": "23823517-1fca-49a4-81ca-3822d2c9bd28",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/MiningManager.lua",
+			"classname": "MiningManager",
+			"uuid": "a6b2d71e-29f1-4e48-875b-be9f247d6d1c",
 			"singleton" : true
 		}
 	]

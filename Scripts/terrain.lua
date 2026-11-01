@@ -4,7 +4,6 @@ function Init()
 end
 
 function Create( xMin, xMax, yMin, yMax, seed, data )
-
 	g_uuidToPath = {}
 	g_cellData = {
 		bounds = { xMin = xMin, xMax = xMax, yMin = yMin, yMax = yMax },
@@ -33,7 +32,7 @@ function Create( xMin, xMax, yMin, yMax, seed, data )
 		end
 	end
 
-	local jWorld = sm.json.open( "$CONTENT_DATA/Terrain/Worlds/example.world")
+	local jWorld = sm.json.open( "$CONTENT_DATA/Terrain/Worlds/example.world" )
 	for _, cell in pairs( jWorld.cellData ) do
 		if cell.path ~= "" then
 			local uid = sm.terrainTile.getTileUuid( cell.path )

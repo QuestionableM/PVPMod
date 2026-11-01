@@ -23,3 +23,11 @@ for k, v in pairs(worldDimensions) do
     _G[className].cellMinY = v.cellMinY
     _G[className].cellMaxY = v.cellMaxY
 end
+
+HubWorld = class(CreativeBaseWorld)
+HubWorld.terrainScript = "$CONTENT_DATA/Scripts/terrain.lua"
+HubWorld.cellMinX = -2
+HubWorld.cellMaxX = 1
+HubWorld.cellMinY = -2
+HubWorld.cellMaxY = 1
+HubWorld.worldBorder = true
