@@ -370,6 +370,10 @@ function PVPBasePlayer.sv_updateTumbling( self )
 				self.sv.tumbleSuspendedReset:reset()
 				self.sv.resistTumbleTimer:reset()
 			else
+				if g_pvpFreezeList[self.player.id] ~= nil then
+					return
+				end
+
 				local shouldRecover = false
 				-- Check if player should recover normally
 				self.sv.tumbleReset:tick()
@@ -430,7 +434,7 @@ function PVPBasePlayer:server_onCollision(other, collisionPosition, selfPointVel
 		self:sv_takeDamage(damage, "shock", nil, other)
 	end
 
-	if g_enableCollisionTumble then
+	--if g_enableCollisionTumble then
 		if tumbleTicks > 0 and self.sv.collisionTumbleImmunity:done() then
 			if self:sv_startTumble( tumbleTicks ) then
 				-- Limit tumble velocity
@@ -443,7 +447,7 @@ function PVPBasePlayer:server_onCollision(other, collisionPosition, selfPointVel
 				end
 			end
 		end
-	end
+	--end
 end
 
 function PVPBasePlayer:sv_e_grantTumbleImmunity(duration)

@@ -1,16 +1,27 @@
 LOCALIZATION_TAGS = {
     -- Permission messages
-    NoPermission = 1,
+    NoPermission          = 1,
     AllPermissionsGranted = 2,
     AllPermissionsRevoked = 3,
-    PermissionGranted = 4,
-    PermissionRevoked = 5,
+    PermissionGranted     = 4,
+    PermissionRevoked     = 5,
     PermissionHostCommand = 6,
 
     -- Time messages
-    TimeOfDaySet = 7,
-    TimeProgressEnabled = 8,
-    TimeProgressDisabled = 9
+    TimeOfDaySet         = 7,
+    TimeProgressEnabled  = 8,
+    TimeProgressDisabled = 9,
+
+    WeatherSetTo = 10,
+
+    CommandNotAllowedOnSelf = 11,
+    PlayerNotFound = 12,
+
+    PlayerKicked = 13,
+    PlayerBanned = 14,
+    PlayerUnbanned = 15,
+    PlayerFreeze = 16,
+    PlayerUnfreeze = 17
 }
 
 local LOCALIZATION_TABLE = {
@@ -49,6 +60,46 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.TimeProgressDisabled] = {
         English = "Time progress is disabled",
         Russian = "Прогрессия времени выключена"
+    },
+    [LOCALIZATION_TAGS.WeatherSetTo] = {
+        English = "Weather set to #ffff00%s#ffffff",
+        Russian = "Установлена погода: #ffff00%s#ffffff",
+        arg_replacer_English = function (argIdx, argValue)
+            local args = { ["clear"] = "Claer", ["cloudy"] = "Cloudy", ["drizzle"] = "Drizzle", ["rain"] = "Rain", ["thunder"] = "Thunder" }
+            return args[argValue]
+        end,
+        arg_replacer_Russian = function (argIdx, argValue)
+            local args = { ["clear"] = "Ясно", ["cloudy"] = "Облачно", ["drizzle"] = "Мелкий дождь", ["rain"] = "Дождь", ["thunder"] = "Гроза" }
+            return args[argValue]
+        end
+    },
+    [LOCALIZATION_TAGS.CommandNotAllowedOnSelf] = {
+        English = "You cannot use this command on yourself",
+        Russian = "Вы не можете использовать эту команду на себе"
+    },
+    [LOCALIZATION_TAGS.PlayerNotFound] = {
+        English = "#ff0000ERROR#ffffff: The specified player could not be found",
+        Russian = "#ff0000ОШИБКА#ffffff: Не удалось найти выбранного игрока"
+    },
+    [LOCALIZATION_TAGS.PlayerKicked] = {
+        English = "Player \"%s\" has been kicked",
+        Russian = "Игрок \"%s\" был изгнан"
+    },
+    [LOCALIZATION_TAGS.PlayerBanned] = {
+        English = "Player \"#ffff00%s#ffffff\" has been banned",
+        Russian = "Игрок \"#ffff00%s#ffffff\" был заблокирован"
+    },
+    [LOCALIZATION_TAGS.PlayerUnbanned] = {
+        English = "Player \"#ffff00%s#ffffff\" has been unbanned",
+        Russian = "Игрок \"#ffff00%s#ffffff\" был разблокирован"
+    },
+    [LOCALIZATION_TAGS.PlayerFreeze] = {
+        English = "Player \"#ffff00%s#ffffff\" has been frozen",
+        Russian = "Игрок \"#ffff00%s#ffffff\" был заморожен"
+    },
+    [LOCALIZATION_TAGS.PlayerUnfreeze] = {
+        English = "Player \"#ffff00%s#ffffff\" has been unfrozen",
+        Russian = "Игрок \"#ffff00%s#ffffff\" был разморожен"
     }
 }
 
@@ -58,9 +109,12 @@ function PVPLocalizationGetMessageFromTag(tag, formatTags)
     local tagData = LOCALIZATION_TABLE[tag]
     if tagData == nil then return end
 
-    local originalMsg = tagData[sm.gui.getCurrentLanguage()]
+    local currentLanguage = sm.gui.getCurrentLanguage()
+    local defaultLanguage = "English"
+
+    local originalMsg = tagData[currentLanguage]
     if originalMsg == nil then
-        originalMsg = tagData["English"] -- We fall back to English if the translation for the current language couldn't be found
+        originalMsg = tagData[defaultLanguage] -- We fall back to English if the translation for the current language couldn't be found
         if originalMsg == nil then
             return
         end
@@ -70,6 +124,18 @@ function PVPLocalizationGetMessageFromTag(tag, formatTags)
         local formatTagsTable = formatTags
         if type(formatTagsTable) ~= "table" then
             formatTagsTable = { formatTagsTable }
+        end
+
+        local argReplacer = tagData["arg_replacer_" .. currentLanguage]
+        if argReplacer == nil then
+            argReplacer = tagData["arg_replacer_" .. defaultLanguage]
+        end
+
+        -- Run argument replacer on all the arguments
+        if argReplacer ~= nil then
+            for k, v in ipairs(formatTagsTable) do
+                formatTagsTable[k] = argReplacer(k, v)
+            end
         end
 
         local success, result = pcall(string.format, originalMsg, unpack(formatTagsTable))

@@ -22,6 +22,7 @@ local TimeSyncInterval = 400
 
 if g_pvpEnabled == nil then
     g_pvpEnabled = false
+    g_pvpFreezeList = {}
     g_pvpTeams = {}
 end
 
@@ -33,6 +34,10 @@ function PVPGame:server_onCreate()
 		self.sv.saved.world = sm.world.createWorld( "$CONTENT_DATA/Scripts/CustomWorld.lua", "HubWorld" )
 		self.storage:save( self.sv.saved )
 	end
+
+    if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
+    if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
+    g_pvpFreezeList = self.sv.saved.freezeList
 
     self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)
     if not self.sv.time then
@@ -161,6 +166,15 @@ function PVPGame:cl_updateTimeOfDay()
 end
 
 function PVPGame:server_onFixedUpdate(dt)
+    for _, player in pairs(sm.player.getAllPlayers()) do
+        if self.sv.saved.freezeList[player.id] ~= nil then
+            local playerCharacter = player.character
+            if playerCharacter and sm.exists(playerCharacter) then
+                playerCharacter:setTumbling(true)
+            end
+        end
+    end
+
     if self.sv.time.timeProgress then
         self.sv.time.timeOfDay = self.sv.time.timeOfDay + ( dt / DAYCYCLE_TIME )
     end
@@ -228,6 +242,11 @@ function PVPGame:server_onChatCommand(args, caller)
 end
 
 function PVPGame:server_onPlayerJoined(player, isNewPlayer)
+    if self.sv.saved.banList[player.id] ~= nil then
+        sm.game.kickPlayer(player)
+        return
+    end
+
     WeatherManager.Sv_PlayerJoined( player )
 
     if isNewPlayer then
