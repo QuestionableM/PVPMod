@@ -127,6 +127,12 @@
 			"classname": "TileStorageManager",
 			"uuid": "fdf98b3f-6c3d-4ad6-bf11-03498fa41ed4",
 			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/ProgressionManager.lua",
+			"classname": "ProgressionManager",
+			"uuid": "22a6991d-710b-4599-bec9-65f4ca6c4702",
+			"singleton": true
 		}
 	]
 }

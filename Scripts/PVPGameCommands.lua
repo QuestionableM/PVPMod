@@ -175,8 +175,7 @@ CommandList["/pvp"] = {
 
 local function PVPGameTransferAllPlayers(self, world)
     for _, v in pairs(sm.player.getAllPlayers()) do
-        local newChar = sm.character.createCharacter(v, self.sv.saved.world, sm.vec3.new(0, 0, 64), 0, 0, true)
-        v:setCharacter(newChar)
+		self:server_onPlayerJoined(v, true)
     end
 end
 
