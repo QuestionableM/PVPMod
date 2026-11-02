@@ -173,39 +173,87 @@ CommandList["/pvp"] = {
 	end
 }
 
-CommandList["/customWorld"] = {
+local function PVPGameTransferAllPlayers(self, world)
+    for _, v in pairs(sm.player.getAllPlayers()) do
+        local newChar = sm.character.createCharacter(v, self.sv.saved.world, sm.vec3.new(0, 0, 64), 0, 0, true)
+        v:setCharacter(newChar)
+    end
+end
+
+---@param world World
+local function PVPGameDestroyWorld(world)
+    if world and sm.exists(world) then
+        world:destroy()
+    end
+end
+
+CommandList["/createWorld"] = {
 	help = "Creates a custom world",
-	args = { { "string", "WorldPath", false } },
+	args = { { "string", "type", false, { "creative", "custom" } }, { "string", "worldParam", true } },
 	hostOnly = true,
 	svCallback = function (self, args)
-		if #args ~= 1 then return end
+		if args[1] == "creative" then
+			if #args ~= 2 then return end
 
-		local worldContentPath = "$CONTENT_" .. args[1]
-		local success, data = pcall(sm.json.open, worldContentPath .. "/description.json")
-		if not success then return end
+			if args[2] ~= "Small" and args[2] ~= "Medium" and args[2] ~= "Large" and args[2] ~= "ExtraLarge" then
+				return
+			end
 
-		local finalWorldFile = worldContentPath .. "/" .. data.name .. ".world"
-		local success2, data2 = pcall(sm.json.open, finalWorldFile)
-		if not success2 or type(data2.cellData) ~= "table" then return end
+			local previousWorld = self.sv.saved.world
 
-		local minX = 0
-		local minY = 0
-		local maxX = 0
-		local maxY = 0
+			local className = "PVPCreativeTerrain" .. args[2]
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { borderStart = 576 * 3 })
+			self.storage:save(self.sv.saved)
 
-		for _, v in pairs(data2.cellData) do
-			minX = math.min(v.x, minX)
-			minY = math.min(v.y, minY)
-			maxX = math.max(v.x, maxX)
-			maxY = math.max(v.y, maxY)
+			PVPGameTransferAllPlayers(self, self.sv.saved.world)
+			PVPGameDestroyWorld(previousWorld)
+		elseif args[1] == "survival" then
+			local previousWorld = self.sv.saved.world
+
+			self.sv.saved.world = sm.world.createWorld("$SURVIVAL_DATA/Scripts/game/worlds/Overworld.lua", "Overworld")
+			self.storage:save(self.sv.saved)
+
+			PVPGameTransferAllPlayers(self, self.sv.saved.world)
+			PVPGameDestroyWorld(previousWorld)
+		elseif args[1] == "custom" then
+			if #args ~= 2 then return end
+
+			local worldContentPath = "$CONTENT_" .. args[2]
+			local success, data = pcall(sm.json.open, worldContentPath .. "/description.json")
+			if not success then return end
+
+			local finalWorldFile = worldContentPath .. "/" .. data.name .. ".world"
+			local success2, data2 = pcall(sm.json.open, finalWorldFile)
+			if not success2 or type(data2.cellData) ~= "table" then return end
+
+			local minX = 0
+			local minY = 0
+			local maxX = 0
+			local maxY = 0
+
+			for _, v in pairs(data2.cellData) do
+				minX = math.min(v.x, minX)
+				minY = math.min(v.y, minY)
+				maxX = math.max(v.x, maxX)
+				maxY = math.max(v.y, maxY)
+			end
+
+			if minX == 0 or minY == 0 or maxX == 0 or maxY == nil then
+				-- Invalid world dimensions
+				return
+			end
+
+			local previousWorld = self.sv.saved.world
+
+			local className = "CustomWorld" .. math.abs( data.minX ) .. math.abs( data.minY ) .. math.abs( data.maxX ) .. math.abs( data.maxY )
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { worldFile = data.world })
+			self.storage:save(self.sv.saved)
+
+			PVPGameTransferAllPlayers(self, self.sv.saved.world)
+			PVPGameDestroyWorld(previousWorld)
+		else
+
 		end
-
-		if minX == 0 or minY == 0 or maxX == 0 or maxY == nil then
-			-- Invalid world dimensions
-			return
-		end
-
-		self.network:sendToServer("server_onCreateWorld", { world = finalWorldFile, minX = minX, minY = minY, maxX = maxX, maxY = maxY })
 	end
 }
 

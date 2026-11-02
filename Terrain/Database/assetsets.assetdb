@@ -22,6 +22,14 @@
 			"categories": [ "Environment/Classic/Forest" ]
 		},
 		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Forest.assetset",
+			"categories": [ "Environment/Survival/Forest" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Burntforest.assetset",
+			"categories": [ "Type/Foliage", "Environment/Survival/Burntforerst" ]
+		},
+		{
 			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/foliage.assetset",
 			"categories": [ "Type/Foliage", "Environment/Survival/Meadow", "Environment/Survival/Forest" ]
 		},

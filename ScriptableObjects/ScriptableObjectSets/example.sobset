@@ -68,6 +68,24 @@
 			"classname": "MiningManager",
 			"uuid": "a6b2d71e-29f1-4e48-875b-be9f247d6d1c",
 			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/ElevatorManager.lua",
+			"classname": "ElevatorManager",
+			"uuid": "715caa96-84f9-432f-82d5-4a9e789a542c",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/UndergroundElevatorManager.lua",
+			"classname": "UndergroundElevatorManager",
+			"uuid": "debe814e-b31d-41b6-9861-78155e5865ef",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/TornadoManager.lua",
+			"classname": "TornadoManager",
+			"uuid": "ca5ec8a4-bfdc-432b-b8c8-959c6a09a614",
+			"singleton" : true
 		}
 	]
 }

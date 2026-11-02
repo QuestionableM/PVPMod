@@ -39,11 +39,10 @@ function PVPGame:server_onCreate()
     if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
     g_pvpFreezeList = self.sv.saved.freezeList
 
-    self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)
-    if not self.sv.time then
-        self.sv.time = { timeOfDay = 0.5, timeProgress = false }
-    end
     self.sv.timeSyncTick = 0
+    self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)
+    if self.sv.time == nil then self.sv.time = { timeOfDay = 0.5, timeProgress = false } end
+    self.network:setClientData( { time = self.sv.time } )
 
     if not sm.exists(self.sv.saved.world) then
         sm.world.loadWorld(self.sv.saved.world)
@@ -193,22 +192,6 @@ function PVPGame:server_onFixedUpdate(dt)
     if g_respawnManager then
 		g_respawnManager:sv_onFixedUpdate()
 	end
-end
-
-function PVPGame:server_onCreateWorld(data)
-    if sm.exists(self.sv.saved.world) then
-        self.sv.saved.world:destroy()
-    end
-
-    local className = "CustomWorld" .. math.abs( data.minX ) .. math.abs( data.minY ) .. math.abs( data.maxX ) .. math.abs( data.maxY )
-    self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { worldFile = data.world })
-    self.storage:save(self.sv.saved)
-
-    -- Move all players to the new world
-    for k, v in pairs(sm.player.getAllPlayers()) do
-        local newChar = sm.character.createCharacter(v, self.sv.saved.world, sm.vec3.new(0, 0, 64), 0, 0, true)
-        v:setCharacter(newChar)
-    end
 end
 
 function PVPGame:sv_e_respawn(params)
