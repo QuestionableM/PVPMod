@@ -197,10 +197,6 @@ function PVPBasePlayer:cl_localPlayerUpdate(dt)
 		self.cl.cameraState = wantedCameraState
 		SetWantedCameraData( wantedCameraData )
 	end
-
-	if character and character:isSwimming() and not self.cl.inChemical and not self.cl.inOil then
-		self:cl_n_fillWater()
-	end
 end
 
 function PVPBasePlayer:client_onInteract(character, state) end

@@ -1,8 +1,96 @@
 {
-   "kinematicSetList" : [
-      {
-         "categories" : [],
-         "name" : "$CONTENT_DATA/Kinematics/Database/KinematicSets/example.kinematicset"
-      }
-   ]
+	"kinematicSetList": [
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/survivalobject.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Minidungeon/Kinematic" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/minidungeon.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Minidungeon/Kinematic" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/controlstation.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Minidungeon/Kinematic" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Bosstrain.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Bosstrain/Kinematic" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Ruin.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Ruin/Kinematic" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/rail.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Excavationelevator.kinematicset",
+			"categories": [ "Kinematic/Special", "Environment/Survival/Excavation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/trashbot.kinematicset",
+			"categories": [ "Kinematic/Trashbot" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/topdepartment.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/drillspawner.kinematicset",
+			"categories": [ "Kinematic/Special", "Environment/Survival/Excavation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/powerstation.kinematicset",
+			"categories": [ "Kinematic/Special", "Environment/Survival/Powerstation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/excavation.kinematicset",
+			"categories": [ "Kinematic/Special", "Environment/Survival/Excavation" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Door.kinematicset",
+			"categories": [ "Kinematic/Gates/Doors" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/triggers.kinematicset",
+			"categories": [ "Kinematic/Triggers" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/powerladders.kinematicset",
+			"categories": [ "Kinematic/Lift" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Minehub.kinematicset",
+			"categories": [ "Kinematic/Special" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Verticalpipe.kinematicset",
+			"categories": [ "Kinematic/Special" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/chemicalstation.kinematicset",
+			"categories": [ "Kinematic/chemicalstation" ]
+		},
+		{
+			"name" : "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/drillbot.kinematicset",
+			"categories": [ "Kinematic/Drillbot" ]
+		},
+		{
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Spaceship.kinematicset",
+			"categories": [ "Kinematic/Spaceship" ]
+		},
+		{	
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Elevator.kinematicset",
+			"categories": [ "Kinematic/Underground", "Kinematic/Mechanical", "Environment/Minidungeon/Kinematic" ]
+		},
+		{	
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Mechanical.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Warehouse/Kinematic" ]
+		},
+		{	
+			"name": "$SURVIVAL_DATA/Kinematics/Database/KinematicSets/Scrapyard.kinematicset",
+			"categories": [ "Kinematic/Mechanical", "Environment/Underground/Scrapyard" ]
+		}
+	]
 }

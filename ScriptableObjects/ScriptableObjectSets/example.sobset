@@ -82,9 +82,50 @@
 			"singleton" : true
 		},
 		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/MinidungeonElevatorManager.lua",
+			"classname": "MinidungeonElevatorManager",
+			"uuid": "164ba1b1-015b-4cac-be30-f8583d71e743",
+			"singleton" : true
+		},
+		{
 			"filename": "$SURVIVAL_DATA/Scripts/game/managers/TornadoManager.lua",
 			"classname": "TornadoManager",
 			"uuid": "ca5ec8a4-bfdc-432b-b8c8-959c6a09a614",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/QuestPinManager.lua",
+			"classname": "QuestPinManager",
+			"uuid": "8a023603-3714-4606-9963-e9c60433dc07",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/NodeSpawnManager.lua",
+			"classname": "NodeSpawnManager",
+			"uuid": "d0c17905-d393-4ced-beea-4aada49368fa",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/NodeScriptableManager.lua",
+			"classname": "NodeScriptableManager",
+			"uuid": "0c397c2c-21ec-4dba-bc68-fb49b12019eb",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/ExplosionTriggerManager.lua",
+			"classname": "ExplosionTriggerManager",
+			"uuid": "4be9a9bf-a572-4e92-adcb-fec798211c9b",
+			"singleton" : true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/scriptableObjects/WarehouseEmergencyExit.lua",
+			"classname": "WarehouseEmergencyExit",
+			"uuid": "9efffeae-891a-4e19-99d7-45af2805ccac"
+		},
+		{
+			"filename": "$GAME_DATA/Scripts/game/managers/TileStorageManager.lua",
+			"classname": "TileStorageManager",
+			"uuid": "fdf98b3f-6c3d-4ad6-bf11-03498fa41ed4",
 			"singleton" : true
 		}
 	]

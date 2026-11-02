@@ -27,6 +27,14 @@
 		{
 			"categories": [ "HVS/Remains" ],
 			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/remains.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Loot" ],
+			"name": "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/loot.harvestableset"
+		},
+		{
+			"categories": [ "HVS/Traps" ],
+			"name" : "$SURVIVAL_DATA/Harvestables/Database/HarvestableSets/traps.harvestableset"
 		}
    ]
 }

@@ -206,7 +206,7 @@ CommandList["/createWorld"] = {
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			PVPGameDestroyWorld(previousWorld)
+			--PVPGameDestroyWorld(previousWorld)
 		elseif args[1] == "survival" then
 			local previousWorld = self.sv.saved.world
 
@@ -214,7 +214,7 @@ CommandList["/createWorld"] = {
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			PVPGameDestroyWorld(previousWorld)
+			--PVPGameDestroyWorld(previousWorld)
 		elseif args[1] == "custom" then
 			if #args ~= 2 then return end
 
@@ -250,7 +250,7 @@ CommandList["/createWorld"] = {
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			PVPGameDestroyWorld(previousWorld)
+			--PVPGameDestroyWorld(previousWorld)
 		else
 
 		end

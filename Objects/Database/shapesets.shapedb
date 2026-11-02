@@ -53,6 +53,11 @@
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/artifact_creative.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/jewel_creative.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/effect_proxies.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/destructable_tape.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/blocks_blueprint.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/blocks_survivalobject.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/spaceship_survivalobject.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/survivalobject.shapeset",
 
 		"$CHALLENGE_DATA/Objects/Database/ShapeSets/override.shapeset"
    ]

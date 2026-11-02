@@ -18,6 +18,10 @@
 			"categories": [ "Environment/Classic/Manmade" ]
 		},
 		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Manmade.assetset",
+			"categories": [ "NeedsSorting", "Environment/Survival/Forest" ]
+		},
+		{
 			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/forest.assetset",
 			"categories": [ "Environment/Classic/Forest" ]
 		},
@@ -49,6 +53,110 @@
 			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Water.assetset",
 			"categories": [ "Type/Special/Water" ],
 			"hidden": true
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Canyonrock.assetset",
+			"categories": [ "Type/Rocks", "Environment/Underground/Caves", "Environment/Survival/Excavation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Building.assetset",
+			"categories": [ "NeedsSorting", "Environment/Survival/Warehouse" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Cavebuilding.assetset",
+			"categories": [ "Type/Special/Cavebuilding", "Type/Building" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Builderguidebase.assetset",
+			"categories": [ "Environment/Survival/Quest" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Garbage.assetset",
+			"categories": [ "Type/trash", "Environment/survival/Garbage" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Hideout.assetset",
+			"categories": [ "Environment/Survival/Hideout" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Mecanicstation.assetset",
+			"categories": [ "Environment/Survival/Mecanicstation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Ruin.assetset",
+			"categories": [ "Environment/Survival/Ruins" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Mechanical.assetset",
+			"categories": [ "Type/Mechanical", "Environment/Underground/MaintenanceTunnel", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Rubblepile.assetset",
+			"categories": [ "Type/Rocks", "Environment/Underground/Caves", "Environment/Survival/Excavation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Survivalobjects.assetset",
+			"categories": [ "Type/Special/SurvivalObjects" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Verticalpipe.assetset",
+			"categories": [ "Type/Building", "Environment/Underground/Verticalpipe" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Collider.assetset",
+			"categories": [ "Environment/Collider" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Road.assetset",
+			"categories": [ "Environment/Survival/Roads" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Mechanicalroad.assetset",
+			"categories": [ "Type/Mechanical", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Minehubroad.assetset",
+			"categories": [ "Type/Special/Minehub", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Camping.assetset",
+			"categories": [ "Environment/Survival/Camping" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/undergroundstation.assetset",
+			"categories": [ "NeedsSorting", "Type/Building", "Environment/Underground/UndergroundStation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Excavationelevator.assetset",
+			"categories": [ "Type/Special/Excavationelevator" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Minidungeon.assetset",
+			"categories": [ "Type/Rocks", "Environment/Underground/MaintenanceTunnel", "Environment/Survival/Minidungeon" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Excavationsite.assetset",
+			"categories": [ "NeedsSorting", "Environment/Underground/Caves", "Environment/Survival/Excavation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Scrapgarage.assetset",
+			"categories": [ "Environment/Survival/ScrapCity/Garage" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Warehousedestroyed.assetset",
+			"categories": [ "Type/NeedsSorting", "Type/Blockouts" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Genericscalable.assetset",
+			"categories": [ "Environment/survival/Genericscalable" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/propanestation.assetset",
+			"categories": [ "Environment/Test/Propanestation" ]
+		},
+		{
+			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Warehouse.assetset",
+			"categories": [ "Environment/Warehouse" ]
 		}
-   ]
+	]
 }
