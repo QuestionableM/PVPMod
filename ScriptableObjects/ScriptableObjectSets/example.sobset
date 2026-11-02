@@ -133,6 +133,12 @@
 			"classname": "ProgressionManager",
 			"uuid": "22a6991d-710b-4599-bec9-65f4ca6c4702",
 			"singleton": true
+		},
+		{
+			"filename": "$SURVIVAL_DATA/Scripts/game/managers/LogEntryManager.lua",
+			"classname": "LogEntryManager",
+			"uuid": "bbb74ea4-470c-46f0-8e70-c11da257d396",
+			"singleton" : true
 		}
 	]
 }

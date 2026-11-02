@@ -1,6 +1,6 @@
 {
    "shapeSetList" : [
-      "$GAME_DATA/Objects/Database/ShapeSets/blocks.shapeset",
+		"$GAME_DATA/Objects/Database/ShapeSets/blocks.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/wedges.shapeset",
 		"$GAME_DATA/Objects/Database/ShapeSets/interactive.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/mounted_guns.shapeset",
@@ -58,6 +58,7 @@
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/blocks_survivalobject.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/spaceship_survivalobject.shapeset",
 		"$SURVIVAL_DATA/Objects/Database/ShapeSets/survivalobject.shapeset",
+		"$SURVIVAL_DATA/Objects/Database/ShapeSets/outfitpackage.shapeset",
 
 		"$CHALLENGE_DATA/Objects/Database/ShapeSets/override.shapeset"
    ]

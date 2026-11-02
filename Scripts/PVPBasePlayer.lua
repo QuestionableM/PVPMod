@@ -318,7 +318,11 @@ function PVPBasePlayer:server_onExplosion(center, _, _, damage, src, srcTypeUid)
 	end
 end
 
-function PVPBasePlayer.sv_startTumble( self, tumbleTickTime )
+function PVPBasePlayer:sv_startTumble(tumbleTickTime)
+	if g_pvpGameRules.enableTumbling ~= true then
+		return
+	end
+
 	if not self.player.character:isDowned() and self.sv.resistTumbleTimer:done() then
 		local currentTick = sm.game.getCurrentTick()
 		self.sv.recentTumbles[#self.sv.recentTumbles+1] = currentTick

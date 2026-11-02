@@ -20,10 +20,18 @@ PVPGame.enableRecipes = false
 
 local TimeSyncInterval = 400
 
+---@class PVPGameRules
+---@field enableFire boolean|nil
+---@field enableTumbling boolean|nil
+---@field enableVoxelPlacement boolean|nil
+---@field enableLimitedInventory boolean|nil
+
 if g_pvpEnabled == nil then
     g_pvpEnabled = false
     g_pvpFreezeList = {}
     g_pvpTeams = {}
+    ---@type PVPGameRules
+    g_pvpGameRules = {}
 end
 
 function PVPGame:server_onCreate()
@@ -31,13 +39,17 @@ function PVPGame:server_onCreate()
 	self.sv.saved = self.storage:load()
     if self.sv.saved == nil then
 		self.sv.saved = {}
-		self.sv.saved.world = sm.world.createWorld( "$CONTENT_DATA/Scripts/CustomWorld.lua", "HubWorld" )
+		self.sv.saved.world = sm.world.createWorld( "$CONTENT_DATA/Scripts/World/CustomWorld.lua", "HubWorld" )
 		self.storage:save( self.sv.saved )
 	end
 
     if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
     if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
+    if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false } end
+    g_pvpGameRules = self.sv.saved.gamerules
     g_pvpFreezeList = self.sv.saved.freezeList
+
+    sm.game.setLimitedInventory(self.sv.saved.gamerules.enableLimitedInventory)
 
     self.sv.timeSyncTick = 0
     self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)
@@ -171,11 +183,7 @@ function PVPGame:server_onFixedUpdate(dt)
 
         for i = #self.sv.worldDestructionQueue, 1, -1 do
             local curWorldData = self.sv.worldDestructionQueue[i]
-            if curWorldData == nil then
-                print(curWorldData, i)
-            end
-
-            if (curTick - curWorldData.tick) >= 1200 then
+            if curWorldData ~= nil and (curTick - curWorldData.tick) >= 1200 then
                 print("DESTROYING WORLD", curWorldData.world)
 
                 if curWorldData.world and sm.exists(curWorldData.world) then

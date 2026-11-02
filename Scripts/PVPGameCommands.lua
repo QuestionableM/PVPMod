@@ -4,7 +4,7 @@
 ---| '"string"'
 ---| '"number"'
 
----@alias SMCommandArgument [SMCommandArgumentType, string, boolean]
+---@alias SMCommandArgument [SMCommandArgumentType, string, boolean, string[]|nil]
 
 ---@class PVPCommand
 ---@field help string Short command description
@@ -37,10 +37,7 @@ CommandList["/permission"] = {
 
 		local permission = args[1]
 		local commandName = args[2]
-		local targetId = tonumber(args[3])
-		if targetId == nil then return end
-
-		local target = GetPlayerFromId(targetId)
+		local target = GetPlayerFromId(tonumber(args[3]))
 		if target == nil then return end
 
 		if commandName ~= "all" then
@@ -117,6 +114,11 @@ CommandList["/player"] = {
 			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
 			return
 		end
+		
+		if targetPlayer == sm.player.getHostPlayer() then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.CommandNotAllowedOnHost })
+			return
+		end
 
 		local message = nil
 		if args[1] == "kick" then
@@ -155,7 +157,64 @@ CommandList["/player"] = {
 		end
 
 		if message ~= nil then
-			self.network:sendToClient(caller, "client_showMessage", message)
+			if message[1] == LOCALIZATION_TAGS.CommandNotAllowedOnSelf then
+				self.network:sendToClient(caller, "client_showMessage", message)
+			else
+				self.network:sendToClients("client_showMessage", message)
+			end
+		end
+	end
+}
+
+local GameruleCommandType = { bool = 1, string = 2, integer = 3 }
+local GameruleCommandTypes = {
+	["enableFire"] = {
+		type = GameruleCommandType.bool,
+		callback = function (self) sm.event.sendToWorld(self.sv.saved.world, "sv_n_updateFireEnabled") end
+	},
+	["enableLimitedInventory"] = {
+		type = GameruleCommandType.bool,
+		callback = function () sm.game.setLimitedInventory(g_pvpGameRules.enableLimitedInventory) end
+	},
+	["enableTumbling"] = { type = GameruleCommandType.bool },
+	["enableVoxelPlacement"] = { type = GameruleCommandType.bool }
+}
+
+local GameruleAvailableList = {}
+for k, _ in pairs(GameruleCommandTypes) do
+	GameruleAvailableList[#GameruleAvailableList+1] = k
+end
+
+CommandList["/gamerule"] = {
+	help = "Adjusts certain aspects of the game",
+	args = { { "string", "Game rule to change", false, GameruleAvailableList }, { "string", "New value", false } },
+	hostOnly = true,
+	svCallback = function (self, args)
+		local ruleData = GameruleCommandTypes[args[1]]
+		if ruleData == nil then
+			return
+		end
+
+		local finalValue
+		if ruleData.type == GameruleCommandType.bool then
+			if args[2] ~= "1" and args[2] ~= "0" and args[2] ~= "true" and args[2] ~= "false" then
+				return
+			end
+
+			finalValue = (args[2] == "1" or args[2] == "true")
+		elseif ruleData.type == GameruleCommandType.integer then
+			finalValue = tonumber(args[2])
+			if finalValue == nil then return end
+		else
+			finalValue = args[2]
+		end
+
+		self.sv.saved.gamerules[args[1]] = finalValue
+		self.storage:save(self.sv.saved)
+
+		g_pvpGameRules = self.sv.saved.gamerules
+		if type(ruleData.callback) == "function" then
+			ruleData.callback(self)
 		end
 	end
 }
@@ -194,6 +253,17 @@ local CustomWorldNameToData = {
 	["BeitHanun"] = "$CONTENT_DATA/Terrain/Worlds/BeitHanun/BeitHanun.world"
 }
 
+local ValidCreativeWorldSizes = {
+	["Small"] = true,
+	["SmallStatic"] = true,
+	["Medium"] = true,
+	["MediumStatic"] = true,
+	["Large"] = true,
+	["LargeStatic"] = true,
+	["ExtraLarge"] = true,
+	["ExtraLargeStatic"] = true
+}
+
 CommandList["/createWorld"] = {
 	help = "Creates a custom world",
 	args = { { "string", "type", false, { "creative", "survival", "custom" } }, { "string", "worldParam", true } },
@@ -202,14 +272,14 @@ CommandList["/createWorld"] = {
 		if args[1] == "creative" then
 			if #args ~= 2 then return end
 
-			if args[2] ~= "Small" and args[2] ~= "Medium" and args[2] ~= "Large" and args[2] ~= "ExtraLarge" then
+			if ValidCreativeWorldSizes[args[2]] ~= true then
 				return
 			end
 
 			PVPGameDestroyWorld(self, self.sv.saved.world)
 
 			local className = "PVPCreativeTerrain" .. args[2]
-			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className)
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/World/CustomWorld.lua", className)
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
@@ -258,7 +328,7 @@ CommandList["/createWorld"] = {
 			PVPGameDestroyWorld(self, self.sv.saved.world)
 
 			local className = "CustomWorld" .. math.abs( minX ) .. math.abs( minY ) .. math.abs( maxX ) .. math.abs( maxY )
-			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { worldFile = worldPath })
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/World/CustomWorld.lua", className, { worldFile = worldPath })
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
@@ -335,6 +405,26 @@ CommandList["/timeprogress"] = {
 	end
 }
 
+CommandList["/popcapsules"] = {
+	help = "Opens all capsules. An optional filter controls which type of capsules to open: 'bot', 'animal'",
+	args = { { "string", "filter", true, { "bot", "animal" } } },
+	svCallback = function (self, args)
+		g_unitManager:sv_openCapsules(args[1])
+	end
+}
+
+CommandList["/killallunits"] = {
+	help = "Kills all spawned units",
+	args = {},
+	wdCallback = function ()
+		for _, unit in ipairs(sm.unit.getAllUnits()) do
+			if unit ~= nil and sm.exists(unit) then
+				unit:destroy()
+			end
+		end
+	end
+}
+
 
 
 -- Command handlers
@@ -367,7 +457,7 @@ function HandleGameClientCallback(self, args)
 		end
 	end
 
-	if commandData.svCallback then
+	if commandData.svCallback or commandData.wdCallback then
 		self.network:sendToServer("server_onChatCommand", { commandName, args })
 	end
 end
@@ -405,12 +495,24 @@ function HandleGameServerCallback(self, args, caller)
 	end
 
 	if commandData.wdCallback then
-		sm.event.sendToWorld(self.sv.saved.world, "sv_n_onChatCommand", { commandName, args[2], caller })
+		sm.event.sendToWorld(self.sv.saved.world, "sv_e_onChatCommand", { commandName, args[2], caller })
 	end
 end
 
----@param self PVPGame
+---@param self WorldClass
 ---@param args string[]
 function HandleWorldServerCallback(self, args)
+	if type(args) ~= "table" or type(args[1]) ~= "string" or type(args[2]) ~= "table" or type(args[3]) ~= "Player" then
+		return
+	end
 
+	local commandName = args[1]
+	local commandData = CommandList[commandName]
+	if commandData == nil then
+		return
+	end
+
+	if type(commandData.wdCallback) == "function" then
+		commandData.wdCallback(self, args[2], args[3])
+	end
 end

@@ -15,13 +15,14 @@ LOCALIZATION_TAGS = {
     WeatherSetTo = 10,
 
     CommandNotAllowedOnSelf = 11,
-    PlayerNotFound = 12,
+    CommandNotAllowedOnHost = 12,
+    PlayerNotFound = 13,
 
-    PlayerKicked = 13,
-    PlayerBanned = 14,
-    PlayerUnbanned = 15,
-    PlayerFreeze = 16,
-    PlayerUnfreeze = 17
+    PlayerKicked = 14,
+    PlayerBanned = 15,
+    PlayerUnbanned = 16,
+    PlayerFreeze = 17,
+    PlayerUnfreeze = 18
 }
 
 local LOCALIZATION_TABLE = {
@@ -76,6 +77,10 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.CommandNotAllowedOnSelf] = {
         English = "You cannot use this command on yourself",
         Russian = "Вы не можете использовать эту команду на себе"
+    },
+    [LOCALIZATION_TAGS.CommandNotAllowedOnHost] = {
+        English = "You cannot use this command on server host",
+        Russian = "Вы не можете использовать эту команду на владельце сервера"
     },
     [LOCALIZATION_TAGS.PlayerNotFound] = {
         English = "#ff0000ERROR#ffffff: The specified player could not be found",

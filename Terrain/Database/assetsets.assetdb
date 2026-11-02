@@ -1,14 +1,14 @@
 {
-   "assetSetList": [
-      {
+	"assetSetList": [
+		{
 			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Rocks.assetset",
 			"categories": [ "Type/Rocks", "Environment/Survival/Meadow", "Environment/Survival/Forest" ]
 		},
-      {
+		{
 			"assetSet": "$SURVIVAL_DATA/Terrain/Database/AssetSets/Foliage.assetset",
 			"categories": [ "Type/Foliage", "Environment/Survival/Meadow" ]
 		},
-      {
+		{
 			"assetSet": "$GAME_DATA/Terrain/Database/AssetSets/menu.assetset",
 			"categories": [ "Environment/Special/Menu" ],
 			"hidden": true
