@@ -2,6 +2,7 @@ dofile( "$GAME_DATA/Scripts/game/worlds/CreativeBaseWorld.lua")
 
 local worldDimensions = {
     { cellMinX = -8 , cellMinY = -8 , cellMaxX = 7 , cellMaxY = 7  },
+    { cellMinX = -4 , cellMinY = -4 , cellMaxX = 3 , cellMaxY = 3  },
     { cellMinX = -16, cellMinY = -16, cellMaxX = 15, cellMaxY = 15 }
 }
 

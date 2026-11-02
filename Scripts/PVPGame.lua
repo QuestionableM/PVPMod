@@ -165,6 +165,29 @@ function PVPGame:cl_updateTimeOfDay()
 end
 
 function PVPGame:server_onFixedUpdate(dt)
+    -- Destroy old worlds after 30 seconds
+    if self.sv.worldDestructionQueue ~= nil then
+        local curTick = sm.game.getCurrentTick()
+
+        for i = #self.sv.worldDestructionQueue, 1, -1 do
+            local curWorldData = self.sv.worldDestructionQueue[i]
+            if curWorldData == nil then
+                print(curWorldData, i)
+            end
+
+            if (curTick - curWorldData.tick) >= 1200 then
+                print("DESTROYING WORLD", curWorldData.world)
+
+                if curWorldData.world and sm.exists(curWorldData.world) then
+                    curWorldData.world:destroy()
+                end
+
+                self.sv.worldDestructionQueue[i] = nil
+            end
+        end
+    end
+
+    -- Player freeze list
     for _, player in pairs(sm.player.getAllPlayers()) do
         if self.sv.saved.freezeList[player.id] ~= nil then
             local playerCharacter = player.character

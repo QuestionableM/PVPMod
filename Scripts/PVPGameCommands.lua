@@ -179,16 +179,24 @@ local function PVPGameTransferAllPlayers(self, world)
     end
 end
 
+---@param self PVPGame
 ---@param world World
-local function PVPGameDestroyWorld(world)
-    if world and sm.exists(world) then
-        world:destroy()
-    end
+local function PVPGameDestroyWorld(self, world)
+	if self.sv.worldDestructionQueue == nil then
+		self.sv.worldDestructionQueue = {}
+	end
+
+	self.sv.worldDestructionQueue[#self.sv.worldDestructionQueue+1] = { world = world, tick = sm.game.getCurrentTick() }
 end
+
+local CustomWorldNameToData = {
+	["Lupoglazoe"] = "$CONTENT_DATA/Terrain/Worlds/Lupoglazoe/Lupoglazoe.world",
+	["BeitHanun"] = "$CONTENT_DATA/Terrain/Worlds/BeitHanun/BeitHanun.world"
+}
 
 CommandList["/createWorld"] = {
 	help = "Creates a custom world",
-	args = { { "string", "type", false, { "creative", "custom" } }, { "string", "worldParam", true } },
+	args = { { "string", "type", false, { "creative", "survival", "custom" } }, { "string", "worldParam", true } },
 	hostOnly = true,
 	svCallback = function (self, args)
 		if args[1] == "creative" then
@@ -198,39 +206,44 @@ CommandList["/createWorld"] = {
 				return
 			end
 
-			local previousWorld = self.sv.saved.world
+			PVPGameDestroyWorld(self, self.sv.saved.world)
 
 			local className = "PVPCreativeTerrain" .. args[2]
-			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { borderStart = 576 * 3 })
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className)
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			--PVPGameDestroyWorld(previousWorld)
 		elseif args[1] == "survival" then
-			local previousWorld = self.sv.saved.world
+			PVPGameDestroyWorld(self, self.sv.saved.world)
 
 			self.sv.saved.world = sm.world.createWorld("$SURVIVAL_DATA/Scripts/game/worlds/Overworld.lua", "Overworld")
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			--PVPGameDestroyWorld(previousWorld)
 		elseif args[1] == "custom" then
 			if #args ~= 2 then return end
 
-			local worldContentPath = "$CONTENT_" .. args[2]
-			local success, data = pcall(sm.json.open, worldContentPath .. "/description.json")
-			if not success then return end
+			local worldData = CustomWorldNameToData[args[2]]
+			local worldPath
+			if worldData == nil then
+				local worldContentPath = "$CONTENT_" .. args[2]
+				local success, data = pcall(sm.json.open, worldContentPath .. "/description.json")
+				if not success then return end
 
-			local finalWorldFile = worldContentPath .. "/" .. data.name .. ".world"
-			local success2, data2 = pcall(sm.json.open, finalWorldFile)
-			if not success2 or type(data2.cellData) ~= "table" then return end
+				worldPath = worldContentPath .. "/" .. data.name .. ".world"
+			else
+				worldPath = worldData
+			end
+
+			local success, data = pcall(sm.json.open, worldPath)
+			if not success or type(data.cellData) ~= "table" then return end
 
 			local minX = 0
 			local minY = 0
 			local maxX = 0
 			local maxY = 0
 
-			for _, v in pairs(data2.cellData) do
+			for _, v in pairs(data.cellData) do
 				minX = math.min(v.x, minX)
 				minY = math.min(v.y, minY)
 				maxX = math.max(v.x, maxX)
@@ -242,14 +255,13 @@ CommandList["/createWorld"] = {
 				return
 			end
 
-			local previousWorld = self.sv.saved.world
+			PVPGameDestroyWorld(self, self.sv.saved.world)
 
-			local className = "CustomWorld" .. math.abs( data.minX ) .. math.abs( data.minY ) .. math.abs( data.maxX ) .. math.abs( data.maxY )
-			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { worldFile = data.world })
+			local className = "CustomWorld" .. math.abs( minX ) .. math.abs( minY ) .. math.abs( maxX ) .. math.abs( maxY )
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/CustomWorld.lua", className, { worldFile = worldPath })
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-			--PVPGameDestroyWorld(previousWorld)
 		else
 
 		end
