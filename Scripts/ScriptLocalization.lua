@@ -155,7 +155,7 @@ local LOCALIZATION_TABLE = {
     },
     [LOCALIZATION_TAGS.TeamDeleted] = {
         English = "Team \"%s\" has been deleted",
-        Russian = "Команда \"%s\" була удалена"
+        Russian = "Команда \"%s\" была удалена"
     },
     [LOCALIZATION_TAGS.TeamColorSet] = {
         English = "Team \"#%s%s#ffffff\" changed its color",

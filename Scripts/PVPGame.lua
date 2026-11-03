@@ -26,6 +26,7 @@ local TimeSyncInterval = 400
 ---@field enableTumbling boolean|nil
 ---@field enableVoxelPlacement boolean|nil
 ---@field enableLimitedInventory boolean|nil
+---@field enableFriendlyFire boolean|nil
 
 ---@class PVPPlayerKDStats
 ---@field player Player

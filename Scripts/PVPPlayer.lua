@@ -848,6 +848,15 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 		return
 	end
 
+	if type(source) == "Player" then
+		local sourcePlayerTeam = PVPTeamManagerGetPlayerTeam(source)
+		local selfPlayerTeam = PVPTeamManagerGetPlayerTeam(self.player)
+
+		if sourcePlayerTeam == selfPlayerTeam and g_pvpGameRules.enableFriendlyFire ~= true then
+			return
+		end
+	end
+
 	if typeUuid and g_trashbotBulletHellProjectiles[tostring( typeUuid )] then
 		if not self.sv.trashbotBhDamageCooldownEndTick or sm.game.getCurrentTick() > self.sv.trashbotBhDamageCooldownEndTick then
 			self.sv.trashbotBhDamageCooldownEndTick = sm.game.getCurrentTick() + TrashbotBhDamageCooldownTicks

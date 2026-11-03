@@ -138,7 +138,13 @@
 			"filename": "$SURVIVAL_DATA/Scripts/game/managers/LogEntryManager.lua",
 			"classname": "LogEntryManager",
 			"uuid": "bbb74ea4-470c-46f0-8e70-c11da257d396",
-			"singleton" : true
+			"singleton": true
+		},
+		{
+			"filename": "$CONTENT_DATA/Scripts/PVPTeamManager.lua",
+			"classname": "PVPManager",
+			"uuid": "049719f7-fc39-487c-a348-106afe21898e",
+			"singleton": true
 		}
 	]
 }

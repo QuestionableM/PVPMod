@@ -12,6 +12,7 @@ dofile("$CONTENT_DATA/Scripts/PVPTeamManager.lua")
 ---@field help string Short command description
 ---@field args SMCommandArgument[] Command arguments
 ---@field hostOnly boolean|nil Determines whether the command is accessible to host only
+---@field permissionCallback fun(self: PVPGame, args: string[], caller: Player):(boolean|nil)|nil Server side permission callback
 ---@field clCallback fun(self: PVPGame, args: string[]):(boolean|nil)|nil Game client callback
 ---@field svCallback fun(self: PVPGame, args: string[], caller: Player):(boolean|nil)|nil Game server callback
 ---@field wdCallback function|nil World server callback
@@ -68,106 +69,124 @@ local function GetValidArgListFromKeys(tbl)
 end
 
 local TeamCommandOptions = {
-	["list"] = function (self, args, caller)
-	end,
-	["create"] = function (self, args, caller)
-		if #args ~= 1 then return end
-
-		if g_pvpGameTeams[args[1]] ~= nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamAlreadyExists })
-			return
+	["list"] = {
+		callback = function (self, args, caller)
 		end
+	},
+	["create"] = {
+		isHostOnly = true,
+		callback = function (self, args, caller)
+			if #args ~= 1 then return end
 
-		g_pvpGameTeams[args[1]] = { color = "#ffffff", leader = nil, participants = {} }
-		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamCreated, args[1] })
-	end,
-	["delete"] = function (self, args, caller)
-		if #args ~= 1 then return end
+			if g_pvpGameTeams[args[1]] ~= nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamAlreadyExists })
+				return
+			end
 
-		if g_pvpGameTeams[args[1]] == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
-			return
+			g_pvpGameTeams[args[1]] = { color = "#ffffff", leader = nil, participants = {} }
+			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamCreated, args[1] })
+			sm.event.sendToScriptableObject(g_pvpManager.scriptableObject, "sv_e_updateTeamList")
 		end
+	},
+	["delete"] = {
+		isHostOnly = true,
+		callback = function (self, args, caller)
+			if #args ~= 1 then return end
 
-		g_pvpGameTeams[args[1]] = nil
-		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamDeleted, args[1] })
-	end,
-	["assignleader"] = function (self, args, caller)
-		if #args ~= 2 then return end
+			if g_pvpGameTeams[args[1]] == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				return
+			end
 
-		local teamName = args[1]
-
-		local targetPlayer = GetPlayerFromId(tonumber(args[2]))
-		if targetPlayer == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
-			return
+			g_pvpGameTeams[args[1]] = nil
+			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamDeleted, args[1] })
 		end
+	},
+	["assignleader"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			if #args ~= 2 then return end
 
-		if g_pvpGameTeams[teamName] == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
-			return
+			local teamName = args[1]
+
+			local targetPlayer = GetPlayerFromId(tonumber(args[2]))
+			if targetPlayer == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+				return
+			end
+
+			if g_pvpGameTeams[teamName] == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				return
+			end
+
+			local isHostPlayer = sm.player.getHostPlayer() == caller
+			if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+				return
+			end
+
+			local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
+			if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+				return
+			end
+
+			PVPTeamManagerAssignLeader(self, g_pvpGameTeams[teamName], targetPlayer)
+			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamLeaderAssigned, { targetPlayer.name, teamName } })
 		end
+	},
+	["assignmember"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			if #args ~= 2 then return end
 
-		local isHostPlayer = sm.player.getHostPlayer()
-		if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
-			return
+			local teamName = args[1]
+
+			local targetPlayer = GetPlayerFromId(tonumber(args[2]))
+			if targetPlayer == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+				return
+			end
+
+			if g_pvpGameTeams[teamName] == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				return
+			end
+
+			local isHostPlayer = sm.player.getHostPlayer() == caller
+			if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+				return
+			end
+
+			local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
+			if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+				return
+			end
+
+			PVPTeamManagerJoinTeam(self, g_pvpGameTeams[teamName], targetPlayer)
+			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamMemberAssigned, { targetPlayer.name, teamName } })
 		end
+	},
+	["setcolor"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			if #args ~= 2 then return end
 
-		local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
-		if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
-			return
+			local teamName = args[1]
+			local teamColor = args[2]
+
+			if g_pvpGameTeams[teamName] == nil then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				return
+			end
+
+			g_pvpGameTeams[teamName].color = tostring(sm.color.new(teamColor)):sub(0, 6)
+			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamColorSet, { g_pvpGameTeams[teamName].color, teamName } })
 		end
- 
-		PVPTeamManagerAssignLeader(self, g_pvpGameTeams[teamName], targetPlayer)
-		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamLeaderAssigned, { targetPlayer.name, teamName } })
-	end,
-	["assignmember"] = function (self, args, caller)
-		if #args ~= 2 then return end
-
-		local teamName = args[1]
-
-		local targetPlayer = GetPlayerFromId(tonumber(args[2]))
-		if targetPlayer == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
-			return
-		end
-
-		if g_pvpGameTeams[teamName] == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
-			return
-		end
-
-		local isHostPlayer = sm.player.getHostPlayer()
-		if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
-			return
-		end
-
-		local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
-		if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
-			return
-		end
-
-		PVPTeamManagerJoinTeam(self, g_pvpGameTeams[teamName], targetPlayer)
-		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamMemberAssigned, { targetPlayer.name, teamName } })
-	end,
-	["setcolor"] = function (self, args, caller)
-		if #args ~= 2 then return end
-
-		local teamName = args[1]
-		local teamColor = args[2]
-
-		if g_pvpGameTeams[teamName] == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
-			return
-		end
-
-		g_pvpGameTeams[teamName].color = tostring(sm.color.new(teamColor)):sub(0, 6)
-		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamColorSet, { g_pvpGameTeams[teamName].color, teamName } })
-	end
+	}
 }
 
 CommandList["/team"] = {
@@ -177,14 +196,32 @@ CommandList["/team"] = {
 		{ "string", "argument", true },
 		{ "string", "argument", true }
 	},
-	svCallback = function (self, args, caller)
+	permissionCallback = function (self, args, caller)
+		if #args < 2 then return end
+
 		local curOption = TeamCommandOptions[args[1]]
-		if curOption == nil then
+		if curOption == nil then return end
+
+		local isCallerHost = caller == sm.player.getHostPlayer()
+		if curOption.isHostOnly and not isCallerHost then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
 			return
 		end
 
+		local isCallerTeamLeader = PVPTeamManagerIsPlayerLeader(caller)
+		if curOption.isHostAndLeaderOnly and not isCallerHost and not isCallerTeamLeader then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+			return
+		end
+
+		return true
+	end,
+	svCallback = function (self, args, caller)
+		local curOption = TeamCommandOptions[args[1]]
+		if curOption == nil then return end
+
 		table.remove(args, 1)
-		curOption(self, args, caller)
+		curOption.callback(self, args, caller)
 	end
 }
 
@@ -737,12 +774,18 @@ function HandleGameServerCallback(self, args, caller)
 		return
 	end
 
-	-- Check command permissions for everyone but the host
-	if not isHostCaller then
-		local callerPermissions = g_playerIdToCommandPermission[caller.id]
-		if not callerPermissions or callerPermissions[commandName] ~= true then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+	if type(commandData.permissionCallback) == "function" then
+		if not commandData.permissionCallback(self, args[2], caller) then
 			return
+		end
+	else
+		-- Check command permissions for everyone but the host
+		if not isHostCaller then
+			local callerPermissions = g_playerIdToCommandPermission[caller.id]
+			if not callerPermissions or callerPermissions[commandName] ~= true then
+				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+				return
+			end
 		end
 	end
 

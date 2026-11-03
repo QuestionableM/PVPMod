@@ -1,5 +1,24 @@
----@param self PVPGame
----@param team PVPGameTeam
+
+---@class PVPManager : ScriptableObjectClass
+PVPManager = class()
+
+function PVPManager:server_onCreate()
+    g_pvpManager = self
+    print("PVP MANAGER SERVER ON CREATE")
+end
+
+function PVPManager:client_onCreate()
+    print("PVP MANAGER CLIENT ON CREATE")
+end
+
+function PVPManager:sv_e_updateTeamList()
+    self.network:setClientData({ teams = g_pvpGameTeams })
+end
+
+function PVPManager:client_onClientDataUpdate(data)
+    print("DATA UPDATE", data)
+end
+
 ---@param player Player
 function PVPTeamManagerLeaveTeams(player)
     for k, v in pairs(g_pvpGameTeams) do
@@ -21,6 +40,20 @@ function PVPTeamManagerGetPlayerTeam(player)
             return teamName, teamData
         end
     end
+end
+
+---@param player Player|nil
+---@return boolean
+function PVPTeamManagerIsPlayerLeader(player)
+    if player ~= nil then
+        for _, teamData in pairs(g_pvpGameTeams) do
+            if teamData.leader == player then
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 ---@param self PVPGame
