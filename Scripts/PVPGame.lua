@@ -10,6 +10,7 @@ dofile("$CONTENT_DATA/Scripts/PVPGameCommands.lua")
 
 ---@class PVPGame : GameClass
 ---@field sv table
+---@field tmp_diag GuiInterface|nil
 PVPGame = class( nil )
 PVPGame.enableLimitedInventory = false
 PVPGame.enableRestrictions = true
@@ -286,4 +287,18 @@ function PVPGame:client_showMessage(args)
     end
 
     sm.gui.chatMessage(finalMessage)
+end
+
+-- DIALOGUE CALLBACKS
+
+function PVPGame:client_onDialogueButtonCallback(button)
+    if button == "Yes" then
+        self.tmp_diag_yes_callback(self)
+    end
+    self.tmp_diag:close()
+end
+
+function PVPGame:client_onDialogueCloseCallback()
+    self.tmp_diag = nil
+    self.tmp_diag_yes_callback = nil
 end

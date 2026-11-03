@@ -12,17 +12,29 @@ LOCALIZATION_TAGS = {
     TimeProgressEnabled  = 8,
     TimeProgressDisabled = 9,
 
+    -- Weather command
     WeatherSetTo = 10,
 
+    -- Some generic error messages
     CommandNotAllowedOnSelf = 11,
     CommandNotAllowedOnHost = 12,
+    
+    -- Player management commands
     PlayerNotFound = 13,
-
     PlayerKicked = 14,
     PlayerBanned = 15,
     PlayerUnbanned = 16,
     PlayerFreeze = 17,
-    PlayerUnfreeze = 18
+    PlayerUnfreeze = 18,
+
+    -- World cleanup commands
+    CleanupDynamicBodies = 19,
+    Cleanup = 20,
+
+    -- World cleanup confirmation dialogue
+    CleanupGuiTitle = 21,
+    CleanupGuiMessage = 22,
+    CleanupGuiDynamicBodiesMessage = 23
 }
 
 local LOCALIZATION_TABLE = {
@@ -105,11 +117,32 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.PlayerUnfreeze] = {
         English = "Player \"#ffff00%s#ffffff\" has been unfrozen",
         Russian = "Игрок \"#ffff00%s#ffffff\" был разморожен"
+    },
+    [LOCALIZATION_TAGS.CleanupDynamicBodies] = {
+        English = "Player \"#ffff00%s#ffffff\" removed #ffff00%d#ffffff dynamic bodies",
+        Russian = "Игрок \"#ffff00%s#ffffff\" удалил #ffff00%d#ffffff динамических объектов"
+    },
+    [LOCALIZATION_TAGS.Cleanup] = {
+        English = "Player \"#ffff00%s#ffffff\" removed #ffff00%d#ffffff bodies",
+        Russian = "Игрок \"#ffff00%s#ffffff\" удалил #ffff00%d#ffffff объектов"
+    },
+    [LOCALIZATION_TAGS.CleanupGuiTitle] = {
+        English = "World Cleanup",
+        Russian = "Чистка мира"
+    },
+    [LOCALIZATION_TAGS.CleanupGuiMessage] = {
+        English = "Are you sure you want to remove all the creations?",
+        Russian = "Вы действительно хотите удалить все постройки?"
+    },
+    [LOCALIZATION_TAGS.CleanupGuiDynamicBodiesMessage] = {
+        English = "Are you sure you want to remove all dynamic creations?",
+        Russian = "Вы действительно хотите удалить все динамические постройки?"
     }
 }
 
 ---@param tag integer
----@param formatTags any[]
+---@param formatTags any[]|nil
+---@return string|nil
 function PVPLocalizationGetMessageFromTag(tag, formatTags)
     local tagData = LOCALIZATION_TABLE[tag]
     if tagData == nil then return end

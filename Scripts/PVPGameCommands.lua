@@ -332,8 +332,6 @@ CommandList["/createWorld"] = {
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
-		else
-
 		end
 	end
 }
@@ -421,6 +419,114 @@ CommandList["/killallunits"] = {
 			if unit ~= nil and sm.exists(unit) then
 				unit:destroy()
 			end
+		end
+	end
+}
+
+---@param creation Body[]
+local function PVPIsCreationDynamic(creation)
+	if #creation == 0 then return false end
+
+	for _, v in ipairs(creation) do
+		if v:isStatic() then
+			return false
+		end
+	end
+
+	return true
+end
+
+local function PVPShowYesNoDialogue(self, title, message, yesCallback)
+	local diag = sm.gui.createGuiFromLayout("$GAME_DATA/Gui/Layouts/PopUp/PopUp_YN.layout", true)
+	diag:setButtonCallback("Yes", "client_onDialogueButtonCallback")
+	diag:setButtonCallback("No", "client_onDialogueButtonCallback")
+	diag:setOnCloseCallback("client_onDialogueCloseCallback")
+	diag:setText("Title", title)
+	diag:setText("Message", message)
+	diag:open()
+
+	self.tmp_diag = diag
+	self.tmp_diag_yes_callback = yesCallback
+end
+
+CommandList["/clear"] = {
+	help = "Cleanup command",
+	args = { { "string", "Mode", false, { "everything", "dynamic", "creation" } } },
+	clCallback = function (self, args)
+		if args[1] == "creation" then
+			local success, result = sm.localPlayer.getRaycast(100)
+			if not success then return end
+
+			local resultBody
+			if result.type == "body" then
+				resultBody = result:getBody()
+			elseif result.type == "joint" then
+				local jnt = result:getJoint()
+				if sm.exists(jnt) then
+					local shape = jnt.shapeA or jnt.shapeB
+					if sm.exists(shape) then
+						resultBody = shape:getBody()
+					end
+				end
+			else
+				return
+			end
+
+			self.network:sendToServer("server_onChatCommand", { "/clear", { "creation", resultBody } })
+		elseif args[1] == "dynamic" or args[1] == "everything" then
+			local title = PVPLocalizationGetMessageFromTag(LOCALIZATION_TAGS.CleanupGuiTitle)
+			local msg = PVPLocalizationGetMessageFromTag(args[1] == "dynamic" and LOCALIZATION_TAGS.CleanupGuiDynamicBodiesMessage or LOCALIZATION_TAGS.CleanupGuiMessage)
+
+			PVPShowYesNoDialogue(self, title, msg, function(self)
+				self.network:sendToServer("server_onChatCommand", { "/clear", { args[1] } })
+			end)
+		end
+	end,
+	svCallback = function (self, args, caller)
+		local message = nil
+		if args[1] == "creation" then
+			local body = args[2]
+			if type(body) == "Body" and sm.exists(body) then
+				message = { LOCALIZATION_TAGS.Cleanup, { caller.name, #body:getCreationBodies() } }
+				body:destroyCreation()
+			end
+		elseif args[1] == "dynamic" or args[1] == "everything" then
+			local char = caller.character
+			if not sm.exists(char) then return end
+
+			local charWorld = char:getWorld()
+			if not sm.exists(charWorld) then return end
+
+			local allBodies = sm.body.getAllBodies(charWorld)
+			local allCreations = sm.body.getCreationsFromBodies(allBodies)
+
+			if args[1] == "dynamic" then
+				local bodiesDeleted = 0
+
+				for _, v in ipairs(allCreations) do
+					if PVPIsCreationDynamic(v) and sm.exists(v[1]) then
+						bodiesDeleted = bodiesDeleted + #v
+						v[1]:destroyCreation()
+					end
+				end
+
+				message = { LOCALIZATION_TAGS.CleanupDynamicBodies, { caller.name, bodiesDeleted } }
+			else
+				local bodiesDeleted = 0
+
+				for _, v in ipairs(allCreations) do
+					if sm.exists(v[1]) then
+						bodiesDeleted = bodiesDeleted + #v
+						v[1]:destroyCreation()
+					end
+				end
+
+				message = { LOCALIZATION_TAGS.Cleanup, { caller.name, bodiesDeleted } }
+			end
+		end
+
+		if message ~= nil then
+			self.network:sendToClients("client_showMessage", message)
 		end
 	end
 }
