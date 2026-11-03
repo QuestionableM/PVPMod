@@ -38,14 +38,19 @@ local TimeSyncInterval = 400
 ---@field leader Player|nil
 ---@field color string
 
+---@class PVPSafeZone
+---@field areaTrigger AreaTrigger
+---@field teamName string|nil Could be a neutral safe zone that hasn't been taken over yet
+
 if g_pvpEnabled == nil then
     g_pvpEnabled = false
     g_pvpFreezeList = {}
-    g_pvpTeams = {}
     ---@type PVPGameRules
     g_pvpGameRules = {}
     ---@type table<string, PVPGameTeam>
     g_pvpGameTeams = {}
+    ---@type PVPSafeZone[]
+    g_pvpSafeZones = {}
 end
 
 function PVPGame:server_onCreate()
@@ -59,9 +64,11 @@ function PVPGame:server_onCreate()
 
     if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
     if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
-    if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false } end
-    g_pvpGameRules = self.sv.saved.gamerules
+    if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false, enableFriendlyFire = false } end
+    if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
     g_pvpFreezeList = self.sv.saved.freezeList
+    g_pvpGameRules = self.sv.saved.gamerules
+    g_pvpGameTeams = self.sv.saved.teams
 
     sm.game.setLimitedInventory(self.sv.saved.gamerules.enableLimitedInventory)
 

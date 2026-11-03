@@ -37,3 +37,38 @@ function CreativeBaseWorldHook:sv_e_onChatCommand(params, caller)
     if caller ~= nil then return end -- Cheating prevention
     HandleWorldServerCallback(self, params)
 end
+
+function CreativeBaseWorldHook:sv_e_onSafeZoneStay(...)
+    --print(...)
+end
+
+function CreativeBaseWorldHook:sv_e_onSafeZoneDestroy(...)
+    print("DESTROY", ...)
+end
+
+function CreativeBaseWorldHook:sv_e_createSafeZone(data, fakeCaller)
+    if fakeCaller ~= nil then return end -- Cheating prevention
+
+    local caller = data.caller
+    local radius = sm.util.clamp(data.radius, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
+
+    if type(caller) ~= "Player" or not sm.exists(caller) then return end
+
+    local callerChar = caller.character
+    if not sm.exists(callerChar) then return end
+
+    local success, result = sm.physics.raycast(callerChar.worldPosition, callerChar.worldPosition + callerChar.direction * 100.0, nil, sm.physics.filter.all - sm.physics.filter.character)
+    if success then
+        local closestAreaTrigger = PVPManagerGetClosestSafeZone(result.pointWorld)
+        if closestAreaTrigger then
+            local distance = (closestAreaTrigger:getWorldPosition() - result.pointWorld):length()
+            local safeRadius = PVPManagerGetSafeZoneRadius(closestAreaTrigger).x + radius
+            if distance <= safeRadius then
+                print("TOO CLOSE")
+                return
+            end
+        end
+
+        PVPManagerCreateSafeZone(result.pointWorld, radius, self.world)
+    end
+end
