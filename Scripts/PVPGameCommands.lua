@@ -1,3 +1,5 @@
+dofile("$CONTENT_DATA/Scripts/PVPTeamManager.lua")
+
 ---@alias SMCommandArgumentType
 ---| '"int"'
 ---| '"bool"'
@@ -27,6 +29,166 @@ local function GetPlayerFromId(id)
 		if v.id == id then return v end
 	end
 end
+
+---@param player Player|nil
+---@return string|nil
+local function GetPlayerTeamName(player)
+	if player == nil then return end
+
+	for k, v in pairs(g_pvpGameTeams) do
+		if v.participants[player.id] ~= nil then
+			return k
+		end
+	end
+end
+
+CommandList["/pvp"] = {
+	help = "Enables or disalbes the PVP mode",
+	args = { { "bool", "", true } },
+	hostOnly = true,
+	svCallback = function (self, args)
+		if args[1] ~= nil then
+			g_pvpEnabled = args[1] == true
+		else
+			g_pvpEnabled = not g_pvpEnabled
+		end
+	end
+}
+
+---@param tbl table
+---@return string[]
+local function GetValidArgListFromKeys(tbl)
+	local output = {}
+
+	for k, v in pairs(tbl) do
+		output[#output+1] = k
+	end
+
+	return output
+end
+
+local TeamCommandOptions = {
+	["list"] = function (self, args, caller)
+	end,
+	["create"] = function (self, args, caller)
+		if #args ~= 1 then return end
+
+		if g_pvpGameTeams[args[1]] ~= nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamAlreadyExists })
+			return
+		end
+
+		g_pvpGameTeams[args[1]] = { color = "#ffffff", leader = nil, participants = {} }
+		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamCreated, args[1] })
+	end,
+	["delete"] = function (self, args, caller)
+		if #args ~= 1 then return end
+
+		if g_pvpGameTeams[args[1]] == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+			return
+		end
+
+		g_pvpGameTeams[args[1]] = nil
+		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamDeleted, args[1] })
+	end,
+	["assignleader"] = function (self, args, caller)
+		if #args ~= 2 then return end
+
+		local teamName = args[1]
+
+		local targetPlayer = GetPlayerFromId(tonumber(args[2]))
+		if targetPlayer == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+			return
+		end
+
+		if g_pvpGameTeams[teamName] == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+			return
+		end
+
+		local isHostPlayer = sm.player.getHostPlayer()
+		if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+			return
+		end
+
+		local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
+		if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+			return
+		end
+ 
+		PVPTeamManagerAssignLeader(self, g_pvpGameTeams[teamName], targetPlayer)
+		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamLeaderAssigned, { targetPlayer.name, teamName } })
+	end,
+	["assignmember"] = function (self, args, caller)
+		if #args ~= 2 then return end
+
+		local teamName = args[1]
+
+		local targetPlayer = GetPlayerFromId(tonumber(args[2]))
+		if targetPlayer == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+			return
+		end
+
+		if g_pvpGameTeams[teamName] == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+			return
+		end
+
+		local isHostPlayer = sm.player.getHostPlayer()
+		if g_pvpGameTeams[teamName].leader ~= caller and not isHostPlayer then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+			return
+		end
+
+		local targetPlayerTeam = GetPlayerTeamName(targetPlayer)
+		if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+			return
+		end
+
+		PVPTeamManagerJoinTeam(self, g_pvpGameTeams[teamName], targetPlayer)
+		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamMemberAssigned, { targetPlayer.name, teamName } })
+	end,
+	["setcolor"] = function (self, args, caller)
+		if #args ~= 2 then return end
+
+		local teamName = args[1]
+		local teamColor = args[2]
+
+		if g_pvpGameTeams[teamName] == nil then
+			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+			return
+		end
+
+		g_pvpGameTeams[teamName].color = tostring(sm.color.new(teamColor)):sub(0, 6)
+		self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamColorSet, { g_pvpGameTeams[teamName].color, teamName } })
+	end
+}
+
+CommandList["/team"] = {
+	help = "Team management command",
+	args = {
+		{ "string", "command", false, GetValidArgListFromKeys(TeamCommandOptions) },
+		{ "string", "argument", true },
+		{ "string", "argument", true }
+	},
+	svCallback = function (self, args, caller)
+		local curOption = TeamCommandOptions[args[1]]
+		if curOption == nil then
+			return
+		end
+
+		table.remove(args, 1)
+		curOption(self, args, caller)
+	end
+}
+
+-- PLAYER RELATED COMMANDS
 
 CommandList["/permission"] = {
 	help = "Allows you to give certain players permission to use the command",
@@ -97,7 +259,14 @@ CommandList["/player"] = {
 			table.sort(sortedPlayerList, function(arg1, arg2) return arg1.id < arg2.id end)
 
 			for k, v in pairs(sortedPlayerList) do
-				sm.gui.chatMessage(("%d. Id: #ffff00%d#ffffff, Name: #ffff00%s#ffffff"):format(k, v.id, v.name))
+				local finalMessage = ("%d. Id: #ffff00%d#ffffff, Name: #ffff00%s#ffffff"):format(k, v.id, v.name)
+
+				local teamName, teamData = PVPTeamManagerGetPlayerTeam(v)
+				if teamName ~= nil and teamData ~= nil then
+					finalMessage = finalMessage .. (", Team: #%s%s#ffffff"):format(teamData.color, teamName)
+				end
+
+				sm.gui.chatMessage(finalMessage)
 			end
 		elseif (args[1] == "freeze" or args[1] == "unfreeze" or args[1] == "kick" or args[1] == "ban" or args[1] == "unban") and tonumber(args[2]) ~= nil then
 			return true
@@ -177,17 +346,13 @@ local GameruleCommandTypes = {
 		callback = function () sm.game.setLimitedInventory(g_pvpGameRules.enableLimitedInventory) end
 	},
 	["enableTumbling"] = { type = GameruleCommandType.bool },
-	["enableVoxelPlacement"] = { type = GameruleCommandType.bool }
+	["enableVoxelPlacement"] = { type = GameruleCommandType.bool },
+	["enableFriendlyFire"] = { type = GameruleCommandType.bool }
 }
-
-local GameruleAvailableList = {}
-for k, _ in pairs(GameruleCommandTypes) do
-	GameruleAvailableList[#GameruleAvailableList+1] = k
-end
 
 CommandList["/gamerule"] = {
 	help = "Adjusts certain aspects of the game",
-	args = { { "string", "Game rule to change", false, GameruleAvailableList }, { "string", "New value", false } },
+	args = { { "string", "Game rule to change", false, GetValidArgListFromKeys(GameruleCommandTypes) }, { "string", "New value", false } },
 	hostOnly = true,
 	svCallback = function (self, args)
 		local ruleData = GameruleCommandTypes[args[1]]
@@ -215,19 +380,6 @@ CommandList["/gamerule"] = {
 		g_pvpGameRules = self.sv.saved.gamerules
 		if type(ruleData.callback) == "function" then
 			ruleData.callback(self)
-		end
-	end
-}
-
-CommandList["/pvp"] = {
-	help = "Enables or disalbes the PVP mode",
-	args = { { "bool", "", true } },
-	hostOnly = true,
-	svCallback = function (self, args)
-		if args[1] ~= nil then
-			g_pvpEnabled = args[1] == true
-		else
-			g_pvpEnabled = not g_pvpEnabled
 		end
 	end
 }
@@ -348,7 +500,7 @@ local WeatherConditions = {
 
 CommandList["/weather"] = {
 	help = "Sets the weather condition",
-	args = { { "string", "condition", false, { "rain", "thunder", "clear", "cloudy", "drizzle" } } },
+	args = { { "string", "condition", false, GetValidArgListFromKeys(WeatherConditions) } },
 	svCallback = function (self, args)
 		local condition = WeatherConditions[string.lower(args[1])]
 		if condition then

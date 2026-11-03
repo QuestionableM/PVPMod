@@ -27,12 +27,24 @@ local TimeSyncInterval = 400
 ---@field enableVoxelPlacement boolean|nil
 ---@field enableLimitedInventory boolean|nil
 
+---@class PVPPlayerKDStats
+---@field player Player
+---@field kills integer
+---@field deaths integer
+
+---@class PVPGameTeam
+---@field participants table<integer, PVPPlayerKDStats>
+---@field leader Player|nil
+---@field color string
+
 if g_pvpEnabled == nil then
     g_pvpEnabled = false
     g_pvpFreezeList = {}
     g_pvpTeams = {}
     ---@type PVPGameRules
     g_pvpGameRules = {}
+    ---@type table<string, PVPGameTeam>
+    g_pvpGameTeams = {}
 end
 
 function PVPGame:server_onCreate()

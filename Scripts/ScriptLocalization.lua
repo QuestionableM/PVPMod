@@ -34,7 +34,18 @@ LOCALIZATION_TAGS = {
     -- World cleanup confirmation dialogue
     CleanupGuiTitle = 21,
     CleanupGuiMessage = 22,
-    CleanupGuiDynamicBodiesMessage = 23
+    CleanupGuiDynamicBodiesMessage = 23,
+
+    -- Team management commands
+    TeamCreated = 24,
+    TeamDeleted = 25,
+    TeamColorSet = 26,
+    TeamNotFound = 27,
+    TeamAlreadyExists = 28,
+    TeamLeaderAssigned = 29,
+    TeamMemberAssigned = 30,
+    OnlyTeamLeaderOrHostCanAssign = 31,
+    MemberFromOtherTeamsNotAllowed = 32
 }
 
 local LOCALIZATION_TABLE = {
@@ -137,6 +148,42 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.CleanupGuiDynamicBodiesMessage] = {
         English = "Are you sure you want to remove all dynamic creations?",
         Russian = "Вы действительно хотите удалить все динамические постройки?"
+    },
+    [LOCALIZATION_TAGS.TeamCreated] = {
+        English = "Team \"%s\" has been created",
+        Russian = "Команда \"%s\" была создана"
+    },
+    [LOCALIZATION_TAGS.TeamDeleted] = {
+        English = "Team \"%s\" has been deleted",
+        Russian = "Команда \"%s\" була удалена"
+    },
+    [LOCALIZATION_TAGS.TeamColorSet] = {
+        English = "Team \"#%s%s#ffffff\" changed its color",
+        Russian = "Команда \"#%s%s#ffffff\" поменяла свой цвет"
+    },
+    [LOCALIZATION_TAGS.TeamNotFound] = {
+        English = "The specified team could not be found",
+        Russian = "Указанную команду не удалось найти"
+    },
+    [LOCALIZATION_TAGS.TeamAlreadyExists] = {
+        English = "The specified team already exists",
+        Russian = "Указанная команда уже существует"
+    },
+    [LOCALIZATION_TAGS.TeamLeaderAssigned] = {
+        English = "Player \"#ffff00%s#ffffff\" has been assigned as the leader of \"#ffff00%s#ffffff\" team",
+        Russian = "Игрок \"#ffff00%s#ffffff\" стал лидером команды \"#ffff00%s#ffffff\""
+    },
+    [LOCALIZATION_TAGS.TeamMemberAssigned] = {
+        English = "Player \"#ffff00%s#ffffff\" is now a part of \"#ffff00%s#ffffff\" team",
+        Russian = "Игрок \"#ffff00%s#ffffff\" стал членом команды \"#ffff00%s#ffffff\""
+    },
+    [LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign] = {
+        English = "You have to be the leader of this team or a server host in order to assign new members or a new leader",
+        Russian = "Вы должны быть лидером этой команды или хостом, чтобы выбрать новых участников или лидера"
+    },
+    [LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed] = {
+        English = "You cannot assign a member of another team into the specified team",
+        Russian = "Вы не можете назначить игрока из другой команды в эту команду"
     }
 }
 
