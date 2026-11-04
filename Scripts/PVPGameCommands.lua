@@ -166,8 +166,14 @@ local TeamCommandOptions = {
 				return
 			end
 
+			local callerTeamName = PVPManagerGetPlayerTeam(caller)
+			if callerTeamName ~= teamName then
+				-- TOOD: Only the team leader or server host can change the color of this team
+				return
+			end
+
 			PVPManagerSetTeamColor(teamName, teamColor, true)
-			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamColorSet, g_pvpGameTeams[teamName].color, teamName)
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamColorSet, g_pvpGameTeams[teamName].color, teamName)
 		end
 	}
 }
@@ -359,7 +365,7 @@ CommandList["/player"] = {
 			for k, v in pairs(sortedPlayerList) do
 				local finalMessage = ("%d. Id: #ffff00%d#ffffff, Name: #ffff00%s#ffffff"):format(k, v.id, v.name)
 
-				local teamName, teamData = PVPTeamManagerGetPlayerTeam(v)
+				local teamName, teamData = PVPManagerGetPlayerTeam(v)
 				if teamName ~= nil and teamData ~= nil then
 					finalMessage = finalMessage .. (", Team: #%s%s#ffffff"):format(teamData.color, teamName)
 				end
