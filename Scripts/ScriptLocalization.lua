@@ -54,7 +54,9 @@ LOCALIZATION_TAGS = {
     SafeZoneTeamAssigned = 37,
     SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader = 38,
     SafeZoneDeleteOnlyHostOrLeader = 39,
-    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 40
+    SafeZoneAssignAlreadyAssignedOnlyHostOrLeader = 40,
+    SafeZoneAssignOnlyHostOrLeader = 41,
+    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 42
 }
 
 local LOCALIZATION_TABLE = {
@@ -215,12 +217,20 @@ local LOCALIZATION_TABLE = {
         Russian = "Безопасная зона #ffff00%d#ffffff была назначена команде #ffff00%s#ffffff"
     },
     [LOCALIZATION_TAGS.SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader] = {
-        English = "Already assigned safe zones can only be removed by the team leader the safe belongs to or the server host",
+        English = "Already assigned safe zones can only be removed by the team leader the safe zone belongs to or the server host",
         Russian = "Уже назначенные безопасные зоны могут быть удалены только владельцем команды, которой принадлежит безопасная зона, или владельцем сервера"
     },
     [LOCALIZATION_TAGS.SafeZoneDeleteOnlyHostOrLeader] = {
         English = "Safe zones can only be removed by team leaders or server host",
         Russian = "Безопасные зоны могут быть удалены только лидерами команд или владельцем сервера"
+    },
+    [LOCALIZATION_TAGS.SafeZoneAssignAlreadyAssignedOnlyHostOrLeader] = {
+        English = "Already assigned safe zones can only be reassigned by the team leader the safe zone belongs to or the server host",
+        Russian = "Уже назначенные безопасные зоны могут быть переназначены только владельцем команды, которой принадлежит безопасная зона, или владельцем сервера"
+    },
+    [LOCALIZATION_TAGS.SafeZoneAssignOnlyHostOrLeader] = {
+        English = "Safe zones can only be assigned by team leaders or server host",
+        Russian = "Безопасные зоны могут быть назначены только лидерами команд или владельцем сервера"
     },
     [LOCALIZATION_TAGS.SafeZoneCommandCanBeUsedOnlyByHostOrLeader] = {
         English = "This command can only be used by a team leader or a server host",

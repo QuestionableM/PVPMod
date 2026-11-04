@@ -168,28 +168,15 @@ function CreativeBaseWorldHook:sv_e_assignSafeZone(data, fakeCaller)
 
     local callerTeam, callerTeamData = PVPManagerGetPlayerTeam(caller)
     if callerTeam == nil or callerTeamData.leader ~= caller then
-        print("SAFE ZONE DELETE ONLY HOST OR LEADER")
+        PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneAssignOnlyHostOrLeader)
         return
     end
 
     local isCallerHost = caller == sm.player.getHostPlayer()
     if safeZoneData.teamName ~= nil and safeZoneData.teamName ~= callerTeam and not isCallerHost then
-        print("SAFE ZONE ASSIGN ALREADY ASSIGNED ONLY HOST OR LEADER")
+        PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneAssignAlreadyAssignedOnlyHostOrLeader)
         return
     end
-    --[[
-    local callerTeam, callerTeamData = PVPManagerGetPlayerTeam(caller)
-    if callerTeam == nil or callerTeamData.leader ~= caller then
-        PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneDeleteOnlyHostOrLeader)
-        
-    end
-
-    local isCallerHost = caller == sm.player.getHostPlayer()
-    if safeZoneData.teamName ~= nil and safeZoneData.teamName ~= callerTeam and not isCallerHost then
-        PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader)
-        return
-    end
-    ]]
 
     PVPManagerSafeZoneAssignTeam(safeZoneIdx, data.teamName, true)
     PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.SafeZoneTeamAssigned, safeZoneIdx, data.teamName)
