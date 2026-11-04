@@ -45,7 +45,16 @@ LOCALIZATION_TAGS = {
     TeamLeaderAssigned = 29,
     TeamMemberAssigned = 30,
     OnlyTeamLeaderOrHostCanAssign = 31,
-    MemberFromOtherTeamsNotAllowed = 32
+    MemberFromOtherTeamsNotAllowed = 32,
+
+    SafeZoneNotFound = 33,
+    SafeZoneCreated = 34,
+    SafeZoneDeleted = 35,
+    SafeZoneTeamAssigned = 36,
+    SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader = 37,
+    SafeZoneDeleteOnlyHostOrLeader = 38
+    --SafeZoneAssignOnlyHostOrLeader = 37,
+    --SafeZoneDeleteOnlyHostOrLeader = 38
 }
 
 local LOCALIZATION_TABLE = {
@@ -89,7 +98,7 @@ local LOCALIZATION_TABLE = {
         English = "Weather set to #ffff00%s#ffffff",
         Russian = "Установлена погода: #ffff00%s#ffffff",
         arg_replacer_English = function (argIdx, argValue)
-            local args = { ["clear"] = "Claer", ["cloudy"] = "Cloudy", ["drizzle"] = "Drizzle", ["rain"] = "Rain", ["thunder"] = "Thunder" }
+            local args = { ["clear"] = "Clear", ["cloudy"] = "Cloudy", ["drizzle"] = "Drizzle", ["rain"] = "Rain", ["thunder"] = "Thunder" }
             return args[argValue]
         end,
         arg_replacer_Russian = function (argIdx, argValue)
@@ -184,13 +193,37 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed] = {
         English = "You cannot assign a member of another team into the specified team",
         Russian = "Вы не можете назначить игрока из другой команды в эту команду"
+    },
+    [LOCALIZATION_TAGS.SafeZoneNotFound] = {
+        English = "Could not find the specified safe zone",
+        Russian = "Не удалось найти указанную безопасную зону"
+    },
+    [LOCALIZATION_TAGS.SafeZoneCreated] = {
+        English = "Safe zone #ffff00%d#ffffff has been created",
+        Russian = "Безопасная зона #ffff00%d#ffffff была создана"
+    },
+    [LOCALIZATION_TAGS.SafeZoneDeleted] = {
+        English = "Safe zone #ffff00%d#ffffff has been deleted",
+        Russian = "Безопасная зона #ffff00%d#ffffff была удалена"
+    },
+    [LOCALIZATION_TAGS.SafeZoneTeamAssigned] = {
+        English = "Safe zone #ffff00%d#ffffff has been assigned to team #ffff00%s#ffffff",
+        Russian = "Безопасная зона #ffff00%d#ffffff была назначена команде #ffff00%s#ffffff"
+    },
+    [LOCALIZATION_TAGS.SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader] = {
+        English = "Already assigned safe zones can only be removed by the team leader the safe belongs to or the server host",
+        Russian = "Уже назначенные безопасные зоны могут быть удалены только владельцем команды, которой принадлежит безопасная зона, или владельцем сервера"
+    },
+    [LOCALIZATION_TAGS.SafeZoneDeleteOnlyHostOrLeader] = {
+        English = "Safe zones can only be removed by team leaders or server host",
+        Russian = "Безопасные зоны могут быть удалены только лидерами команд или владельцем сервера"
     }
 }
 
 ---@param tag integer
 ---@param formatTags any[]|nil
 ---@return string|nil
-function PVPLocalizationGetMessageFromTag(tag, formatTags)
+function PVPLocalizationGetMessageFromTag(tag, ...)
     local tagData = LOCALIZATION_TABLE[tag]
     if tagData == nil then return end
 
@@ -205,12 +238,8 @@ function PVPLocalizationGetMessageFromTag(tag, formatTags)
         end
     end
 
-    if formatTags ~= nil then
-        local formatTagsTable = formatTags
-        if type(formatTagsTable) ~= "table" then
-            formatTagsTable = { formatTagsTable }
-        end
-
+    local formatTags = { ... }
+    if #formatTags ~= 0 then
         local argReplacer = tagData["arg_replacer_" .. currentLanguage]
         if argReplacer == nil then
             argReplacer = tagData["arg_replacer_" .. defaultLanguage]
@@ -218,12 +247,12 @@ function PVPLocalizationGetMessageFromTag(tag, formatTags)
 
         -- Run argument replacer on all the arguments
         if argReplacer ~= nil then
-            for k, v in ipairs(formatTagsTable) do
-                formatTagsTable[k] = argReplacer(k, v)
+            for k, v in ipairs(formatTags) do
+                formatTags[k] = argReplacer(k, v)
             end
         end
 
-        local success, result = pcall(string.format, originalMsg, unpack(formatTagsTable))
+        local success, result = pcall(string.format, originalMsg, unpack(formatTags))
         if not success then return end
 
         return result

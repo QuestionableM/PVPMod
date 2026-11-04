@@ -6,18 +6,42 @@ SAFE_ZONE_MIN_RADIUS = 5
 SAFE_ZONE_MAX_RADIUS = 30
 
 function PVPManager:server_onCreate()
-    g_pvpManager = self
+	g_pvpManager = self
 end
 
 function PVPManager:sv_e_updateTeamList(data, caller)
-    if data ~= nil or caller ~= nil then return end -- Cheating prevention
-    self.network:setClientData({ teams = g_pvpGameTeams })
+	if data ~= nil or caller ~= nil then return end -- Cheating prevention
+	self.network:setClientData({
+		teams = g_pvpGameTeams,
+		safezones = PVPManagerGetPreparedSafeZones()
+	})
 end
 
 function PVPManager:client_onClientDataUpdate(data)
-    if not sm.isHost then
-        g_pvpGameTeams = data.teams
-    end
+	if not sm.isHost then
+		g_pvpGameTeams = data.teams
+
+		local checkedIds = {}
+		for k, v in pairs(data.safezones) do
+			if g_pvpSafeZones[k] == nil then
+				g_pvpSafeZones[k] = {}
+			end
+
+			g_pvpSafeZones[k].position = v.position
+			g_pvpSafeZones[k].radius = v.radius
+			g_pvpSafeZones[k].teamName = v.teamName
+			g_pvpSafeZones[k].world = v.world
+
+			checkedIds[k] = true
+		end
+
+		-- Find deleted zones
+		for k, v in pairs(g_pvpSafeZones) do
+			if checkedIds[k] == nil then
+				PVPManagerDestroySafeZoneFromId(k, false)
+			end
+		end
+	end
 end
 
 
@@ -26,138 +50,162 @@ end
 
 
 
----@param self PVPGame
----@param notify boolean
-function PVPManagerSendToScriptableObject(self, notify)
-    if notify then
-        sm.event.sendToScriptableObject(g_pvpManager.scriptableObject, "sv_e_updateTeamList")
+function PVPManagerGetPreparedSafeZones()
+	local safeZonesTransferred = {}
 
-        self.sv.saved.teams = g_pvpGameTeams
-        self.storage:save(self.sv.saved)
-    end
+	for k, v in pairs(g_pvpSafeZones) do
+		safeZonesTransferred[k] = { position = v.position, radius = v.radius, world = v.world, teamName = v.teamName }
+	end
+
+	return safeZonesTransferred
+end
+
+---@param notify boolean
+function PVPManagerSendToScriptableObject(notify)
+	if notify then
+		sm.event.sendToScriptableObject(g_pvpManager.scriptableObject, "sv_e_updateTeamList")
+		sm.event.sendToGame("sv_e_updateTeamAndSafeZoneData")
+	end
+end
+
+function PVPManagerShowMessageFromWorldScript(caller, ...)
+	sm.event.sendToGame("sv_e_showMessageToPlayer", { caller = caller, args = { ... } })
 end
 
 ---@param self PVPGame
+---@param caller Player|nil
+function PVPManagerShowMessageFromGameScript(self, caller, ...)
+	if type(caller) == "Player" then
+		self.network:sendToClient(caller, "client_showMessage", { ... })
+	else
+		self.network:sendToClients("client_showMessage", { ... })
+	end
+end
+
 ---@param teamName string
 ---@param notify boolean
-function PVPManagerCreateNewTeam(self, teamName, notify)
-    g_pvpGameTeams[teamName] = { color = "ffffff", participants = {}, leader = nil }
-    PVPManagerSendToScriptableObject(self, notify)
+function PVPManagerCreateNewTeam(teamName, notify)
+	g_pvpGameTeams[teamName] = { color = "ffffff", participants = {}, leader = nil }
+	PVPManagerSendToScriptableObject(notify)
 end
 
----@param self PVPGame
 ---@param teamName string
 ---@param notify boolean
-function PVPManagerDeleteTeam(self, teamName, notify)
-    g_pvpGameTeams[teamName] = nil
-    PVPManagerSendToScriptableObject(self, notify)
+function PVPManagerDeleteTeam(teamName, notify)
+	g_pvpGameTeams[teamName] = nil
+	PVPManagerSendToScriptableObject(notify)
 end
 
----@param self PVPGame
 ---@param teamName string
 ---@param teamColor string
 ---@param notify boolean
-function PVPManagerSetTeamColor(self, teamName, teamColor, notify)
-    local newColor = tostring(sm.color.new(teamColor)):sub(0, 6)
-    if g_pvpGameTeams[teamName].color ~= newColor then
-        g_pvpGameTeams[teamName].color = newColor
-        PVPManagerSendToScriptableObject(self, notify)
-    end
+function PVPManagerSetTeamColor(teamName, teamColor, notify)
+	local newColor = tostring(sm.color.new(teamColor)):sub(0, 6)
+	if g_pvpGameTeams[teamName].color ~= newColor then
+		g_pvpGameTeams[teamName].color = newColor
+		PVPManagerSendToScriptableObject(notify)
+	end
 end
 
----@param self PVPGame
 ---@param player Player
 ---@param notify boolean
-function PVPManagerPlayerLeaveTeams(self, player, notify)
-    for k, v in pairs(g_pvpGameTeams) do
-        if v.leader == player then
-            v.leader = nil
-        end
+function PVPManagerPlayerLeaveTeams(player, notify)
+	for k, v in pairs(g_pvpGameTeams) do
+		if v.leader == player then
+			v.leader = nil
+		end
 
-        if v.participants[player.id] ~= nil then
-            v.participants[player.id] = nil
-        end
-    end
+		if v.participants[player.id] ~= nil then
+			v.participants[player.id] = nil
+		end
+	end
 
-    PVPManagerSendToScriptableObject(self, notify)
+	PVPManagerSendToScriptableObject(notify)
 end
 
 ---@param teamName string
 ---@return boolean
 function PVPManagerTeamExists(teamName)
-    return g_pvpGameTeams[teamName] ~= nil
+	return g_pvpGameTeams[teamName] ~= nil
 end
 
----@param self PVPGame
 ---@param teamName string
 ---@param player Player
 ---@param notify boolean
-function PVPManagerPlayerJoinTeam(self, teamName, player, notify)
-    PVPManagerPlayerLeaveTeams(self, player, false)
-    g_pvpGameTeams[teamName].participants[player.id] = { player = player, deaths = 0, kills = 0 }
-    PVPManagerSendToScriptableObject(self, notify)
+function PVPManagerPlayerJoinTeam(teamName, player, notify)
+	PVPManagerPlayerLeaveTeams(player, false)
+	g_pvpGameTeams[teamName].participants[player.id] = { player = player, deaths = 0, kills = 0 }
+	PVPManagerSendToScriptableObject(notify)
 end
 
----@param self PVPGame
 ---@param teamName string
 ---@param newLeader Player
 ---@param notify boolean
-function PVPManagerAssignTeamLeader(self, teamName, newLeader, notify)
-    PVPManagerPlayerJoinTeam(self, teamName, newLeader, false)
-    g_pvpGameTeams[teamName].leader = newLeader
-    PVPManagerSendToScriptableObject(self, notify)
+function PVPManagerAssignTeamLeader(teamName, newLeader, notify)
+	PVPManagerPlayerJoinTeam(teamName, newLeader, false)
+	g_pvpGameTeams[teamName].leader = newLeader
+	PVPManagerSendToScriptableObject(notify)
 end
 
 ---@param player Player|nil
 ---@return nil|string, nil|PVPGameTeam
 function PVPManagerGetPlayerTeam(player)
-    if player == nil then return end
+	if player == nil then return end
 
-    for teamName, teamData in pairs(g_pvpGameTeams) do
-        if teamData.participants[player.id] ~= nil then
-            return teamName, teamData
-        end
-    end
+	for teamName, teamData in pairs(g_pvpGameTeams) do
+		if teamData.participants[player.id] ~= nil then
+			return teamName, teamData
+		end
+	end
 end
 
 ---@param teamName string
 ---@param player Player|nil
 ---@return boolean
 function PVPManagerIsTeamLeader(teamName, player)
-    local curTeam = g_pvpGameTeams[teamName]
-    if curTeam ~= nil then
-        return curTeam.leader == player
-    end
+	local curTeam = g_pvpGameTeams[teamName]
+	if curTeam ~= nil then
+		return curTeam.leader == player
+	end
 
-    return false
+	return false
 end
 
 ---@param player Player|nil
 ---@return boolean
 function PVPManagerIsPlayerLeader(player)
-    if player ~= nil then
-        for _, teamData in pairs(g_pvpGameTeams) do
-            if teamData.leader == player then
-                return true
-            end
-        end
-    end
+	if player ~= nil then
+		for _, teamData in pairs(g_pvpGameTeams) do
+			if teamData.leader == player then
+				return true
+			end
+		end
+	end
 
-    return false
+	return false
 end
 
 ---@param team PVPGameTeam
 ---@return integer, integer
 function PVPManagerGetTeamKD(team)
-    local kills = 0
-    local deaths = 0
+	local kills = 0
+	local deaths = 0
 
-    for _, v in pairs(team.participants) do
-        kills = kills + v.kills
-        deaths = deaths + v.deaths
-    end
+	for _, v in pairs(team.participants) do
+		kills = kills + v.kills
+		deaths = deaths + v.deaths
+	end
 
-    return kills, deaths
+	return kills, deaths
+end
+
+---@param teamName string
+---@return Color|nil
+function PVPManagerGetTeamColor(teamName)
+	local teamData = g_pvpGameTeams[teamName]
+	if teamData ~= nil then
+		return sm.color.new(teamData.color)
+	end
 end
 
 -- SAFE ZONE COMMANDS
@@ -166,54 +214,97 @@ end
 ---@param radius integer
 ---@param world World
 function PVPManagerCreateSafeZone(position, radius, world)
-    local newTrigger = sm.areaTrigger.createSphere(radius, position, sm.quat.identity(), sm.physics.filter.character, nil, world)
-    newTrigger:bindOnStay("sv_e_onSafeZoneStay")
-    newTrigger:bindOnDestroy("sv_e_onSafeZoneDestroy")
-
-    g_pvpSafeZones[newTrigger.id] = { areaTrigger = newTrigger, teamName = nil }
+	g_pvpSafeZones[g_pvpSafeZoneIdxCounter] = { position = position, radius = radius, world = world, teamName = nil }
+	g_pvpSafeZoneIdxCounter = g_pvpSafeZoneIdxCounter + 1
+	PVPManagerSendToScriptableObject(true)
 end
 
----@param areaTrigger AreaTrigger
+---@param id integer
+---@param teamName string
+---@param notify boolean
 ---@return boolean
-function PVPManagerIsSafeZone(areaTrigger)
-    return g_pvpSafeZones[areaTrigger.id] ~= nil
+function PVPManagerSafeZoneAssignTeam(id, teamName, notify)
+	local data = g_pvpSafeZones[id]
+	if data ~= nil then
+		data.teamName = teamName
+		PVPManagerSendToScriptableObject(notify)
+		return true
+	end
+
+	return false
 end
 
----@param areaTrigger AreaTrigger
-function PVPManagerDestroySafeZone(areaTrigger)
-    local data = g_pvpSafeZones[areaTrigger.id]
-    if data ~= nil then
-        if sm.exists(data.areaTrigger) then
-            data.areaTrigger:destroy()
-        end
+function PVPManagerSafeZoneExists(id)
+	return g_pvpSafeZones[id] ~= nil
+end
 
-        g_pvpSafeZones[areaTrigger.id] = nil
-    end
+---@param id integer|nil
+---@param notify boolean
+---@return boolean
+function PVPManagerDestroySafeZoneFromId(id, notify)
+	if id == nil then return false end
+
+	local data = g_pvpSafeZones[id]
+	if data ~= nil then
+		if sm.exists(data.areaTrigger) then
+			data.areaTrigger:destroy()
+		end
+
+		if sm.exists(data.effect) then
+			data.effect:destroy()
+		end
+
+		g_pvpSafeZones[id] = nil
+		PVPManagerSendToScriptableObject(notify)
+		return true
+	end
+
+	return false
 end
 
 ---@param position Vec3
----@return AreaTrigger|nil
+---@return PVPSafeZone|nil
 function PVPManagerGetClosestSafeZone(position)
-    local closestAreaTrigger = nil
-    local closestDistance = math.huge
+	local closestSafeZone = nil
+	local closestDistance = math.huge
 
-    for k, v in pairs(g_pvpSafeZones) do
-        if sm.exists(v.areaTrigger) then
-            local triggerPos = v.areaTrigger:getWorldPosition()
-            local distance = (triggerPos - position):length2()
+	for k, v in pairs(g_pvpSafeZones) do
+		local distance = (v.position - position):length2()
+		if distance < closestDistance then
+			closestSafeZone = v
+			closestDistance = distance
+		end
+	end
 
-            if distance < closestDistance then
-                closestAreaTrigger = v.areaTrigger
-                closestDistance = distance
-            end
-        end
-    end
-
-    return closestAreaTrigger
+	return closestSafeZone
 end
 
----@param areaTrigger AreaTrigger
----@return Vec3
-function PVPManagerGetSafeZoneRadius(areaTrigger)
-    return (areaTrigger:getWorldMax() - areaTrigger:getWorldMin()) / 2
+function PVPManagerOnClientSafeZoneFixedUpdate(self, dt)
+	for k, v in pairs(g_pvpSafeZones) do
+		if self.world == v.world then
+			if not sm.exists(v.areaTrigger) then
+				local newTrigger = sm.areaTrigger.createSphere(v.radius, v.position, sm.quat.identity(), sm.physics.filter.character, k, v.world)
+				newTrigger:bindOnStay("sv_e_onSafeZoneStay")
+				newTrigger:bindOnDestroy("sv_e_onSafeZoneDestroy")
+				newTrigger:bindOnProjectile("sv_e_onSafeZoneProjectile")
+
+				print("NEW TRIGGER CREATED", newTrigger:getUserData())
+				v.areaTrigger = newTrigger
+			end
+
+			if not sm.exists(v.effect) then
+				local newEffect = sm.effect.createEffect("SafeZoneField")
+				newEffect:setScale(sm.vec3.new(v.radius, v.radius, v.radius))
+				newEffect:setPosition(v.position)
+				newEffect:setWorld(v.world)
+				newEffect:start()
+
+				print("NEW EFFECT CREATED")
+				v.effect = newEffect
+			else
+				local fieldColor = PVPManagerGetTeamColor(v.teamName) or sm.color.new(1, 1, 1, 0.1)
+				v.effect:setParameter("maxColor", sm.color.new(fieldColor.r, fieldColor.g, fieldColor.b, 0.05))
+			end
+		end
+	end
 end

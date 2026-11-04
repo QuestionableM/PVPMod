@@ -1,0 +1,28 @@
+{
+	"lodList" : 
+	[
+		{
+			"includes" : 
+			[
+				"POSITION",
+				"NORMAL",
+				"UV0",
+				"TANGENT"
+			],
+			"maxViewDistance" : 500,
+			"mesh" : "$GAME_DATA/Mesh/obj_sphere.fbx",
+			"subMeshList" : 
+			[
+				{
+					"material" : "Hologram",
+					"textureList" : 
+					[
+						"$GAME_DATA/Textures/white.png",
+						"",
+						""
+					]
+				}
+			]
+		}
+	]
+}

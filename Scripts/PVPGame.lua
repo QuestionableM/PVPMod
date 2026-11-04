@@ -39,7 +39,11 @@ local TimeSyncInterval = 400
 ---@field color string
 
 ---@class PVPSafeZone
----@field areaTrigger AreaTrigger
+---@field areaTrigger AreaTrigger|nil
+---@field effect Effect
+---@field position Vec3
+---@field radius integer
+---@field world World
 ---@field teamName string|nil Could be a neutral safe zone that hasn't been taken over yet
 
 if g_pvpEnabled == nil then
@@ -49,6 +53,7 @@ if g_pvpEnabled == nil then
     g_pvpGameRules = {}
     ---@type table<string, PVPGameTeam>
     g_pvpGameTeams = {}
+    g_pvpSafeZoneIdxCounter = 1
     ---@type PVPSafeZone[]
     g_pvpSafeZones = {}
 end
@@ -66,9 +71,13 @@ function PVPGame:server_onCreate()
     if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
     if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false, enableFriendlyFire = false } end
     if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
+    if self.sv.saved.safezones == nil then self.sv.saved.safezones = {} end
+    if self.sv.saved.safezoneidx == nil then self.sv.saved.safezoneidx = 1 end
     g_pvpFreezeList = self.sv.saved.freezeList
     g_pvpGameRules = self.sv.saved.gamerules
     g_pvpGameTeams = self.sv.saved.teams
+    g_pvpSafeZones = self.sv.saved.safezones
+    g_pvpSafeZoneIdxCounter = self.sv.saved.safezoneidx
 
     sm.game.setLimitedInventory(self.sv.saved.gamerules.enableLimitedInventory)
 
@@ -297,11 +306,27 @@ function PVPGame:sv_createPlayerCharacter(world, x, y, player, params)
 	player:setCharacter( character )
 end
 
-function PVPGame:client_showMessage(args)
-    local stringTag = args[1]
-    local stringFormatArgs = args[2]
+function PVPGame:sv_e_updateTeamAndSafeZoneData()
+    self.sv.saved.teams = g_pvpGameTeams
+    self.sv.saved.safezones = PVPManagerGetPreparedSafeZones()
+    self.sv.saved.safezoneidx = g_pvpSafeZoneIdxCounter
+    self.storage:save(self.sv.saved)
+end
 
-    local finalMessage = PVPLocalizationGetMessageFromTag(stringTag, stringFormatArgs)
+function PVPGame:sv_e_showMessageToPlayer(data, caller)
+    if caller ~= nil then return end
+
+    if type(data.caller) == "Player" then
+        self.network:sendToClient(data.caller, "client_showMessage", data.args)
+    else
+        self.network:sendToClients("client_showMessage", data.args)
+    end
+end
+
+function PVPGame:client_showMessage(args)
+    if type(args) ~= "table" then return end
+
+    local finalMessage = PVPLocalizationGetMessageFromTag(unpack(args))
     if finalMessage == nil then
         return
     end

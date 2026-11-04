@@ -1,0 +1,24 @@
+{
+	"lodList" : 
+	[
+		{
+			"includes" : 
+			[
+				"POSITION",
+				"UV0",
+				"NORMAL"
+			],
+			"mesh" : "$CHALLENGE_DATA/Effects/Meshes/hologram_buildarea_geo.fbx",
+			"subMeshList" : 
+			[
+				{
+					"material" : "Hologram",
+					"textureList" : 
+					[
+						"$CHALLENGE_DATA/Effects/Textures/t_hologram_buildarea.tga"
+					]
+				}
+			]
+		}
+	]
+}

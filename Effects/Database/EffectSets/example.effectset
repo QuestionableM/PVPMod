@@ -1,1 +1,20 @@
-{}
+{
+    "SafeZoneField": {
+        "parameterList": {
+            "maxColor": [ 0.4, 0.4, 1.0, 0.1 ],
+			"maxColor2": [ 0.4, 0.4, 1.0, 0.4 ],
+			"maxColor3": [ 0.4, 0.4, 1.0, 0.1 ],
+			"minColor": [ 0.0, 0.0, 1.0, 0.0 ],
+			"minColor2": [ 0.0, 0.0, 1.0, 0.0 ],
+			"minColor3": [ 0.0, 0.0, 1.0, 0.0 ]
+        },
+		"effectList": [
+			{
+				"name": "$CONTENT_DATA/Objects/Renderables/node_sphere.rend",
+				"offset": { "x": 0.0, "y": 0.0, "z": 0.0 },
+				"parameters": [ "minColor", "maxColor" ],
+				"type": "renderable"
+			}
+		]
+	}
+}

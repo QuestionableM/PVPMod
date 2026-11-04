@@ -63,12 +63,12 @@ local TeamCommandOptions = {
 			if #args ~= 1 then return end
 
 			if PVPManagerTeamExists(args[1]) then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamAlreadyExists })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamAlreadyExists)
 				return
 			end
 
-			PVPManagerCreateNewTeam(self, args[1], true)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamCreated, args[1] })
+			PVPManagerCreateNewTeam(args[1], true)
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamCreated, args[1])
 		end
 	},
 	["delete"] = {
@@ -77,12 +77,12 @@ local TeamCommandOptions = {
 			if #args ~= 1 then return end
 
 			if not PVPManagerTeamExists(args[1]) then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamNotFound)
 				return
 			end
 
-			PVPManagerDeleteTeam(self, args[1], true)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamDeleted, args[1] })
+			PVPManagerDeleteTeam(args[1], true)
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamDeleted, args[1])
 		end
 	},
 	["assignleader"] = {
@@ -94,29 +94,29 @@ local TeamCommandOptions = {
 
 			local targetPlayer = GetPlayerFromId(tonumber(args[2]))
 			if targetPlayer == nil then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.PlayerNotFound)
 				return
 			end
 
 			if not PVPManagerTeamExists(teamName) then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamNotFound)
 				return
 			end
 
 			local isHostPlayer = sm.player.getHostPlayer() == caller
 			if not PVPManagerIsTeamLeader(teamName, caller) and not isHostPlayer then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign)
 				return
 			end
 
 			local targetPlayerTeam = PVPManagerGetPlayerTeam(targetPlayer)
 			if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed)
 				return
 			end
 
-			PVPManagerAssignTeamLeader(self, teamName, targetPlayer, true)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamLeaderAssigned, { targetPlayer.name, teamName } })
+			PVPManagerAssignTeamLeader(teamName, targetPlayer, true)
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamLeaderAssigned, targetPlayer.name, teamName)
 		end
 	},
 	["assignmember"] = {
@@ -128,29 +128,29 @@ local TeamCommandOptions = {
 
 			local targetPlayer = GetPlayerFromId(tonumber(args[2]))
 			if targetPlayer == nil then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.PlayerNotFound)
 				return
 			end
 
 			if not PVPManagerTeamExists(teamName) then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamNotFound)
 				return
 			end
 
 			local isHostPlayer = sm.player.getHostPlayer() == caller
 			if not PVPManagerIsTeamLeader(teamName, caller) and not isHostPlayer then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssign)
 				return
 			end
 
 			local targetPlayerTeam = PVPManagerGetPlayerTeam(targetPlayer)
 			if targetPlayerTeam ~= nil and targetPlayerTeam ~= teamName and not isHostPlayer then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.MemberFromOtherTeamsNotAllowed)
 				return
 			end
 
-			PVPManagerPlayerJoinTeam(self, teamName, targetPlayer, true)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamMemberAssigned, { targetPlayer.name, teamName } })
+			PVPManagerPlayerJoinTeam(teamName, targetPlayer, true)
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamMemberAssigned, targetPlayer.name, teamName)
 		end
 	},
 	["setcolor"] = {
@@ -162,12 +162,12 @@ local TeamCommandOptions = {
 			local teamColor = args[2]
 
 			if not PVPManagerTeamExists(teamName) then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.TeamNotFound })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamNotFound)
 				return
 			end
 
-			PVPManagerSetTeamColor(self, teamName, teamColor, true)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TeamColorSet, { g_pvpGameTeams[teamName].color, teamName } })
+			PVPManagerSetTeamColor(teamName, teamColor, true)
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.TeamColorSet, g_pvpGameTeams[teamName].color, teamName)
 		end
 	}
 }
@@ -187,13 +187,13 @@ CommandList["/team"] = {
 
 		local isCallerHost = caller == sm.player.getHostPlayer()
 		if curOption.isHostOnly and not isCallerHost then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.NoPermission)
 			return
 		end
 
 		local isCallerTeamLeader = PVPManagerIsPlayerLeader(caller)
 		if curOption.isHostAndLeaderOnly and not isCallerHost and not isCallerTeamLeader then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.NoPermission)
 			return
 		end
 
@@ -209,7 +209,7 @@ CommandList["/team"] = {
 					leaderName = teamData.leader.name
 				end
 
-				sm.gui.chatMessage(("#%s%s#ffffff -> Kills: #ffff00%d#ffffff, Deaths: #ffff00%s#ffffff, Leader: #ffff00%s#ffffff"):format(teamData.color, teamName, totalKills, totalDeaths, leaderName))
+				sm.gui.chatMessage(("#%s%s#ffffff -> Kills: #ffff00%d#ffffff, Deaths: #ffff00%s#ffffff, Members: #ffff00%d#ffffff, Leader: #ffff00%s#ffffff"):format(teamData.color, teamName, totalKills, totalDeaths, #teamData.participants, leaderName))
 			end
 		else
 			return true
@@ -225,29 +225,70 @@ CommandList["/team"] = {
 }
 
 local SafezoneOptions = {
-	["create"] = function (self, args, caller)
-
-	end,
-	["delete"] = function (self, args, caller)
-
-	end,
-	["assign"] = function (self, args, caller)
-
-	end
+	["list"] = {
+		callback = function () end
+	},
+	["create"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			sm.event.sendToWorld(self.sv.saved.world, "sv_e_createSafeZone", {
+				caller = caller,
+				radius = sm.util.clamp(tonumber(args[2]) or SAFE_ZONE_DEFAULT_RADIUS, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
+			})
+		end
+	},
+	["assignview"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			sm.event.sendToWorld(self.sv.saved.world, "sv_e_assignSafeZoneView", { caller = caller })
+		end
+	},
+	["delete"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			sm.event.sendToWorld(self.sv.saved.world, "sv_e_deleteSafeZone", { caller = caller, zone = args[1] })
+		end
+	},
+	["assign"] = {
+		isHostAndLeaderOnly = true,
+		callback = function (self, args, caller)
+			sm.event.sendToWorld(self.sv.saved.world, "sv_e_assignSafeZone", { caller = caller, zone = args[1], teamName = args[2] })
+		end
+	}
 }
 
 CommandList["/safezone"] = {
 	help = "Creates safe zones for team spawn points",
-	args = { { "string", "option", false, GetValidArgListFromKeys(SafezoneOptions) }, { "string", "param", true } },
-	svCallback = function (self, args, caller)
-		if args[1] == "create" then
-			local radius = sm.util.clamp(tonumber(args[2]) or SAFE_ZONE_DEFAULT_RADIUS, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
+	args = { { "string", "option", false, GetValidArgListFromKeys(SafezoneOptions) }, { "string", "param", true }, { "string", "param", true } },
+	permissionCallback = function (self, args, caller)
+		local curOption = SafezoneOptions[args[1]]
+		if curOption == nil then return end
 
-			local callerChar = caller.character
-			if not sm.exists(callerChar) then return end
-
-			sm.event.sendToWorld(self.sv.saved.world, "sv_e_createSafeZone", { caller = caller, radius = radius })
+		local isPlayerHost = caller == sm.player.getHostPlayer()
+		if curOption.isHostAndLeaderOnly and not isPlayerHost and not PVPManagerIsPlayerLeader(caller) then
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.SafeZoneAssignOnlyHostOrLeader)
+			return
 		end
+
+		return true
+	end,
+	clCallback = function (self, args)
+		if args[1] == "list" then
+			for k, v in pairs(g_pvpSafeZones) do
+				sm.gui.chatMessage(("Id: #ffff00%d#ffffff, Team: #ffff00%s#ffffff"):format(k, v.teamName or "UNASSIGNED"))
+			end
+		else
+			return true
+		end
+	end,
+	svCallback = function (self, args, caller)
+		local option = SafezoneOptions[args[1]]
+		if option == nil then
+			return
+		end
+
+		table.remove(args, 1)
+		option.callback(self, args, caller)
 	end
 }
 
@@ -257,7 +298,7 @@ CommandList["/permission"] = {
 	help = "Allows you to give certain players permission to use the command",
 	args = { { "string", "allow/disallow", false, { "allow", "disallow" } }, { "string", "command name without the slash", false }, { "int", "player id", false } },
 	hostOnly = true,
-	svCallback = function (self, args)
+	svCallback = function (self, args, caller)
 		if type(args) ~= "table" then return end
 
 		local permission = args[1]
@@ -270,7 +311,7 @@ CommandList["/permission"] = {
 			if commandData == nil then return end
 
 			if commandData.hostOnly then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PermissionHostCommand })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.PermissionHostCommand)
 				return
 			end
 		end
@@ -303,10 +344,10 @@ CommandList["/permission"] = {
 
 		local resultTagArgs
 		if commandName ~= "all" then
-			resultTagArgs = { commandName }
+			resultTagArgs = commandName
 		end
 
-		self.network:sendToClient(target, "client_showMessage", { resultTag, resultTagArgs })
+		PVPManagerShowMessageFromGameScript(self, target, resultTag, resultTagArgs)
 	end
 }
 
@@ -343,24 +384,23 @@ CommandList["/player"] = {
 
 		local targetPlayer = GetPlayerFromId(tonumber(args[2]))
 		if targetPlayer == nil then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.PlayerNotFound })
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.PlayerNotFound)
 			return
 		end
 		
 		if targetPlayer == sm.player.getHostPlayer() then
-			self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.CommandNotAllowedOnHost })
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.CommandNotAllowedOnHost)
 			return
 		end
 
-		local message = nil
 		if args[1] == "kick" then
 			if targetPlayer ~= caller then
 				if targetPlayer:isActive() then
 					sm.game.kickPlayer(targetPlayer)
-					message = { LOCALIZATION_TAGS.PlayerKicked, targetPlayer.name }
+					PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.PlayerKicked, targetPlayer.name)
 				end
 			else
-				message = { LOCALIZATION_TAGS.CommandNotAllowedOnSelf }
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.CommandNotAllowedOnSelf)
 			end
 		elseif args[1] == "ban" or args[1] == "unban" then
 			if targetPlayer ~= caller then
@@ -371,9 +411,9 @@ CommandList["/player"] = {
 				self.sv.saved.banList[targetPlayer.id] = (args[1] == "ban" and true or nil)
 				self.storage:save(self.sv.saved)
 
-				message = { (args[1] == "ban" and LOCALIZATION_TAGS.PlayerBanned or LOCALIZATION_TAGS.PlayerUnbanned), targetPlayer.name }
+				PVPManagerShowMessageFromGameScript(self, nil, args[1] == "ban" and LOCALIZATION_TAGS.PlayerBanned or LOCALIZATION_TAGS.PlayerUnbanned, targetPlayer.name)
 			else
-				message = { LOCALIZATION_TAGS.CommandNotAllowedOnSelf }
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.CommandNotAllowedOnSelf)
 			end
 		elseif args[1] == "freeze" or args[1] == "unfreeze" then
 			if targetPlayer ~= caller then
@@ -382,17 +422,9 @@ CommandList["/player"] = {
 
 				g_pvpFreezeList = self.sv.saved.freezeList
 
-				message = { (args[1] == "freeze" and LOCALIZATION_TAGS.PlayerFreeze or LOCALIZATION_TAGS.PlayerUnfreeze), targetPlayer.name }
+				PVPManagerShowMessageFromGameScript(self, nil, args[1] == "freeze" and LOCALIZATION_TAGS.PlayerFreeze or LOCALIZATION_TAGS.PlayerUnfreeze, targetPlayer.name)
 			else
-				message = { LOCALIZATION_TAGS.CommandNotAllowedOnSelf }
-			end
-		end
-
-		if message ~= nil then
-			if message[1] == LOCALIZATION_TAGS.CommandNotAllowedOnSelf then
-				self.network:sendToClient(caller, "client_showMessage", message)
-			else
-				self.network:sendToClients("client_showMessage", message)
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.CommandNotAllowedOnSelf)
 			end
 		end
 	end
@@ -568,7 +600,7 @@ CommandList["/weather"] = {
 		local condition = WeatherConditions[string.lower(args[1])]
 		if condition then
 			WeatherManager.Sv_StartCondition(condition)
-			self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.WeatherSetTo, args[1] })
+			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.WeatherSetTo, args[1])
 		end
 	end
 }
@@ -580,7 +612,7 @@ function PVPCommandSetTimeOfDay(self, timeOfDay)
 	sm.storage.save(STORAGE_CHANNEL_TIME, self.sv.time)
 
 	self.network:setClientData({ time = self.sv.time })
-	self.network:sendToClients("client_showMessage", { LOCALIZATION_TAGS.TimeOfDaySet, self.sv.time.timeOfDay })
+	PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TimeOfDaySet, self.sv.time.timeOfDay)
 end
 
 CommandList["/day"] = {
@@ -614,7 +646,7 @@ CommandList["/timeprogress"] = {
 		sm.storage.save(STORAGE_CHANNEL_TIME, self.sv.time)
 
 		self.network:setClientData({ time = self.sv.time })
-		self.network:sendToClients("client_showMessage", { self.sv.time.timeProgress and LOCALIZATION_TAGS.TimeProgressEnabled or LOCALIZATION_TAGS.TimeProgressDisabled })
+		PVPManagerShowMessageFromGameScript(self, nil, self.sv.time.timeProgress and LOCALIZATION_TAGS.TimeProgressEnabled or LOCALIZATION_TAGS.TimeProgressDisabled)
 	end
 }
 
@@ -698,12 +730,11 @@ CommandList["/clear"] = {
 		end
 	end,
 	svCallback = function (self, args, caller)
-		local message = nil
 		if args[1] == "creation" then
 			local body = args[2]
 			if type(body) == "Body" and sm.exists(body) then
-				message = { LOCALIZATION_TAGS.Cleanup, { caller.name, #body:getCreationBodies() } }
 				body:destroyCreation()
+				PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.Cleanup, caller.name, #body:getCreationBodies())
 			end
 		elseif args[1] == "dynamic" or args[1] == "everything" then
 			local char = caller.character
@@ -725,7 +756,7 @@ CommandList["/clear"] = {
 					end
 				end
 
-				message = { LOCALIZATION_TAGS.CleanupDynamicBodies, { caller.name, bodiesDeleted } }
+				PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.CleanupDynamicBodies, caller.name, bodiesDeleted)
 			else
 				local bodiesDeleted = 0
 
@@ -736,12 +767,8 @@ CommandList["/clear"] = {
 					end
 				end
 
-				message = { LOCALIZATION_TAGS.Cleanup, { caller.name, bodiesDeleted } }
+				PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.Cleanup, caller.name, bodiesDeleted)
 			end
-		end
-
-		if message ~= nil then
-			self.network:sendToClients("client_showMessage", message)
 		end
 	end
 }
@@ -796,7 +823,7 @@ function HandleGameServerCallback(self, args, caller)
 
 	local isHostCaller = caller == sm.player.getHostPlayer()
 	if commandData.hostOnly and not isHostCaller then
-		self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+		PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.NoPermission)
 		return
 	end
 
@@ -809,7 +836,7 @@ function HandleGameServerCallback(self, args, caller)
 		if not isHostCaller then
 			local callerPermissions = g_playerIdToCommandPermission[caller.id]
 			if not callerPermissions or callerPermissions[commandName] ~= true then
-				self.network:sendToClient(caller, "client_showMessage", { LOCALIZATION_TAGS.NoPermission })
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.NoPermission)
 				return
 			end
 		end
