@@ -167,8 +167,10 @@ local TeamCommandOptions = {
 			end
 
 			local callerTeamName = PVPManagerGetPlayerTeam(caller)
-			if callerTeamName ~= teamName then
-				-- TOOD: Only the team leader or server host can change the color of this team
+			local isCallerHost = caller == sm.player.getHostPlayer()
+
+			if callerTeamName ~= teamName and not isCallerHost then
+				PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssignTeamColor)
 				return
 			end
 

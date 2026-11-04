@@ -40,22 +40,21 @@ LOCALIZATION_TAGS = {
     TeamCreated = 24,
     TeamDeleted = 25,
     TeamColorSet = 26,
-    TeamNotFound = 27,
-    TeamAlreadyExists = 28,
-    TeamLeaderAssigned = 29,
-    TeamMemberAssigned = 30,
-    OnlyTeamLeaderOrHostCanAssign = 31,
-    MemberFromOtherTeamsNotAllowed = 32,
+    OnlyTeamLeaderOrHostCanAssignTeamColor = 27,
+    TeamNotFound = 28,
+    TeamAlreadyExists = 29,
+    TeamLeaderAssigned = 30,
+    TeamMemberAssigned = 31,
+    OnlyTeamLeaderOrHostCanAssign = 32,
+    MemberFromOtherTeamsNotAllowed = 33,
 
-    SafeZoneNotFound = 33,
-    SafeZoneCreated = 34,
-    SafeZoneDeleted = 35,
-    SafeZoneTeamAssigned = 36,
-    SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader = 37,
-    SafeZoneDeleteOnlyHostOrLeader = 38,
-    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 39
-    --SafeZoneAssignOnlyHostOrLeader = 37,
-    --SafeZoneDeleteOnlyHostOrLeader = 38
+    SafeZoneNotFound = 34,
+    SafeZoneCreated = 35,
+    SafeZoneDeleted = 36,
+    SafeZoneTeamAssigned = 37,
+    SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader = 38,
+    SafeZoneDeleteOnlyHostOrLeader = 39,
+    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 40
 }
 
 local LOCALIZATION_TABLE = {
@@ -170,6 +169,10 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.TeamColorSet] = {
         English = "Team \"#%s%s#ffffff\" changed its color",
         Russian = "Команда \"#%s%s#ffffff\" поменяла свой цвет"
+    },
+    [LOCALIZATION_TAGS.OnlyTeamLeaderOrHostCanAssignTeamColor] = {
+        English = "Only the team leader and server host can change the color of this team",
+        Russian = "Только лидер команды и владелец сервера могут поменять цвет этой команды"
     },
     [LOCALIZATION_TAGS.TeamNotFound] = {
         English = "The specified team could not be found",
