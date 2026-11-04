@@ -237,12 +237,6 @@ local SafezoneOptions = {
 			})
 		end
 	},
-	["assignview"] = {
-		isHostAndLeaderOnly = true,
-		callback = function (self, args, caller)
-			sm.event.sendToWorld(self.sv.saved.world, "sv_e_assignSafeZoneView", { caller = caller })
-		end
-	},
 	["delete"] = {
 		isHostAndLeaderOnly = true,
 		callback = function (self, args, caller)

@@ -324,6 +324,7 @@ function PVPGame:sv_e_showMessageToPlayer(data, caller)
 end
 
 function PVPGame:client_showMessage(args)
+    print(args)
     if type(args) ~= "table" then return end
 
     local finalMessage = PVPLocalizationGetMessageFromTag(unpack(args))
