@@ -52,7 +52,8 @@ LOCALIZATION_TAGS = {
     SafeZoneDeleted = 35,
     SafeZoneTeamAssigned = 36,
     SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader = 37,
-    SafeZoneDeleteOnlyHostOrLeader = 38
+    SafeZoneDeleteOnlyHostOrLeader = 38,
+    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 39
     --SafeZoneAssignOnlyHostOrLeader = 37,
     --SafeZoneDeleteOnlyHostOrLeader = 38
 }
@@ -217,6 +218,10 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.SafeZoneDeleteOnlyHostOrLeader] = {
         English = "Safe zones can only be removed by team leaders or server host",
         Russian = "Безопасные зоны могут быть удалены только лидерами команд или владельцем сервера"
+    },
+    [LOCALIZATION_TAGS.SafeZoneCommandCanBeUsedOnlyByHostOrLeader] = {
+        English = "This command can only be used by a team leader or a server host",
+        Russian = "Эту команду могут использовать только лидеры команд или владелец сервера"
     }
 }
 

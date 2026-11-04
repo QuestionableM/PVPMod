@@ -260,7 +260,7 @@ CommandList["/safezone"] = {
 
 		local isPlayerHost = caller == sm.player.getHostPlayer()
 		if curOption.isHostAndLeaderOnly and not isPlayerHost and not PVPManagerIsPlayerLeader(caller) then
-			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.SafeZoneAssignOnlyHostOrLeader)
+			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.SafeZoneCommandCanBeUsedOnlyByHostOrLeader)
 			return
 		end
 
