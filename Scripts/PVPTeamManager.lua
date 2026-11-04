@@ -96,6 +96,17 @@ function PVPManagerDeleteTeam(teamName, notify)
 	PVPManagerSendToScriptableObject(notify)
 end
 
+---@param team PVPGameTeam
+function PVPManagerGetTeamNumberOfParticipants(team)
+	local output = 0
+
+	for _, _ in pairs(team.participants) do
+		output = output + 1
+	end
+
+	return output
+end
+
 ---@param teamName string
 ---@param teamColor string
 ---@param notify boolean

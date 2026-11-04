@@ -215,7 +215,7 @@ CommandList["/team"] = {
 					leaderName = teamData.leader.name
 				end
 
-				sm.gui.chatMessage(("#%s%s#ffffff -> Kills: #ffff00%d#ffffff, Deaths: #ffff00%s#ffffff, Members: #ffff00%d#ffffff, Leader: #ffff00%s#ffffff"):format(teamData.color, teamName, totalKills, totalDeaths, #teamData.participants, leaderName))
+				sm.gui.chatMessage(("#%s%s#ffffff -> Kills: #ffff00%d#ffffff, Deaths: #ffff00%s#ffffff, Members: #ffff00%d#ffffff, Leader: #ffff00%s#ffffff"):format(teamData.color, teamName, totalKills, totalDeaths, PVPManagerGetTeamNumberOfParticipants(teamData), leaderName))
 			end
 		else
 			return true
