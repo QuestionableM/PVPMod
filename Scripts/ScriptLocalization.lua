@@ -56,7 +56,15 @@ LOCALIZATION_TAGS = {
     SafeZoneDeleteOnlyHostOrLeader = 39,
     SafeZoneAssignAlreadyAssignedOnlyHostOrLeader = 40,
     SafeZoneAssignOnlyHostOrLeader = 41,
-    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 42
+    SafeZoneCommandCanBeUsedOnlyByHostOrLeader = 42,
+
+    -- Death messages
+    DeathFromExplosion = 43,
+    DeathFromShapeProjectile = 44,
+    DeathFromPlayerProjectile = 45,
+    DeathFromDrowning = 46,
+    DeathFromBurning = 47,
+    DeathFromFatigue = 48
 }
 
 local LOCALIZATION_TABLE = {
@@ -235,14 +243,37 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.SafeZoneCommandCanBeUsedOnlyByHostOrLeader] = {
         English = "This command can only be used by a team leader or a server host",
         Russian = "Эту команду могут использовать только лидеры команд или владелец сервера"
+    },
+    [LOCALIZATION_TAGS.DeathFromExplosion] = {
+        English = "#ffff00%s#ffffff died from an explosion",
+        Russian = "#ffff00%s#ffffff умер от взрыва"
+    },
+    [LOCALIZATION_TAGS.DeathFromShapeProjectile] = {
+        English = "#ffff00%s#ffffff was shot dead",
+        Russian = "#ffff00%s#ffffff был застрелен"
+    },
+    [LOCALIZATION_TAGS.DeathFromPlayerProjectile] = {
+        English = "#ffff00%s#ffffff was shot dead by #ffff00%s#ffffff",
+        Russian = "#ffff00%s#ffffff был застрелен #ffff00%s#ffffff"
+    },
+    [LOCALIZATION_TAGS.DeathFromDrowning] = {
+        English = "#ffff00%s#ffffff drowned",
+        Russian = "#ffff00%s#ffffff захлебнулся"
+    },
+    [LOCALIZATION_TAGS.DeathFromBurning] = {
+        English = "#ffff00%s#ffffff burned to death",
+        Russian = "#ffff00%s#ffffff сгорел заживо"
+    },
+    [LOCALIZATION_TAGS.DeathFromFatigue] = {
+        English = "#ffff00%s#ffffff died from fatigue",
+        Russian = "#ffff00%s#ffffff умер от усталости"
     }
 }
 
 ---@param tag integer
----@param formatTags any[]|nil
 ---@return string|nil
 function PVPLocalizationGetMessageFromTag(tag, ...)
-    local tagData = LOCALIZATION_TABLE[tag]
+    local tagData = LOCALIZATION_TABLE[tag] ---@type table<string, string>
     if tagData == nil then return end
 
     local currentLanguage = sm.gui.getCurrentLanguage()
@@ -262,6 +293,9 @@ function PVPLocalizationGetMessageFromTag(tag, ...)
         if argReplacer == nil then
             argReplacer = tagData["arg_replacer_" .. defaultLanguage]
         end
+
+        ---@diagnostic disable-next-line
+        ---@cast argReplacer nil|fun(argIdx: integer, argValue: string): string
 
         -- Run argument replacer on all the arguments
         if argReplacer ~= nil then

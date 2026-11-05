@@ -1,4 +1,4 @@
-dofile("$CONTENT_DATA/Scripts/PVPTeamManager.lua")
+dofile("$CONTENT_DATA/Scripts/Managers/PVPTeamManager.lua")
 
 ---@alias SMCommandArgumentType
 ---| '"int"'
@@ -85,7 +85,7 @@ local TeamCommandOptions = {
 			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamDeleted, args[1])
 		end
 	},
-	["assignleader"] = {
+	["setleader"] = {
 		isHostAndLeaderOnly = true,
 		callback = function (self, args, caller)
 			if #args ~= 2 then return end
@@ -119,7 +119,7 @@ local TeamCommandOptions = {
 			PVPManagerShowMessageFromGameScript(self, nil, LOCALIZATION_TAGS.TeamLeaderAssigned, targetPlayer.name, teamName)
 		end
 	},
-	["assignmember"] = {
+	["setmember"] = {
 		isHostAndLeaderOnly = true,
 		callback = function (self, args, caller)
 			if #args ~= 2 then return end
@@ -266,8 +266,8 @@ CommandList["/safezone"] = {
 		local curOption = SafezoneOptions[args[1]]
 		if curOption == nil then return end
 
-		local isPlayerHost = caller == sm.player.getHostPlayer()
-		if curOption.isHostAndLeaderOnly and not isPlayerHost and not PVPManagerIsPlayerLeader(caller) then
+		local isCallerHost = caller == sm.player.getHostPlayer()
+		if curOption.isHostAndLeaderOnly and not PVPManagerIsPlayerLeader(caller) and not isCallerHost then
 			PVPManagerShowMessageFromGameScript(self, caller, LOCALIZATION_TAGS.SafeZoneCommandCanBeUsedOnlyByHostOrLeader)
 			return
 		end
@@ -483,7 +483,7 @@ CommandList["/gamerule"] = {
 
 local function PVPGameTransferAllPlayers(self, world)
     for _, v in pairs(sm.player.getAllPlayers()) do
-		self:server_onPlayerJoined(v, true)
+		self:sv_e_respawn(v)
     end
 end
 

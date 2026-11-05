@@ -141,7 +141,7 @@
 			"singleton": true
 		},
 		{
-			"filename": "$CONTENT_DATA/Scripts/PVPTeamManager.lua",
+			"filename": "$CONTENT_DATA/Scripts/Managers/PVPTeamManager.lua",
 			"classname": "PVPManager",
 			"uuid": "049719f7-fc39-487c-a348-106afe21898e",
 			"singleton": true

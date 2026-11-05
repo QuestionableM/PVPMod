@@ -24,7 +24,7 @@ function PVPManager:client_onClientDataUpdate(data)
 		local checkedIds = {}
 		for k, v in pairs(data.safezones) do
 			if g_pvpSafeZones[k] == nil then
-				g_pvpSafeZones[k] = {}
+				g_pvpSafeZones[k] = {} ---@diagnostic disable-line this is intentional behavior as we set the fields below
 			end
 
 			g_pvpSafeZones[k].position = v.position
@@ -159,15 +159,37 @@ function PVPManagerAssignTeamLeader(teamName, newLeader, notify)
 end
 
 ---@param player Player|nil
----@return nil|string, nil|PVPGameTeam
+---@return string|nil, PVPGameTeam|nil
 function PVPManagerGetPlayerTeam(player)
-	if player == nil then return end
-
-	for teamName, teamData in pairs(g_pvpGameTeams) do
-		if teamData.participants[player.id] ~= nil then
-			return teamName, teamData
+	if player ~= nil then
+		for teamName, teamData in pairs(g_pvpGameTeams) do
+			if teamData.participants[player.id] ~= nil then
+				return teamName, teamData
+			end
 		end
 	end
+
+	return nil, nil
+end
+
+---@param target Player
+---@param attacker Player|Unit
+function PVPManagerScorePlayerKill(target, attacker)
+	local targetTeamName, targetTeamData = PVPManagerGetPlayerTeam(target)
+	if targetTeamName ~= nil then ---@cast targetTeamData PVPGameTeam
+		local targetParticipant = targetTeamData.participants[target.id]
+		targetParticipant.deaths = targetParticipant.deaths + 1
+	end
+
+	if type(attacker) == "Player" then
+		local attackerTeamName, attackerTeamData = PVPManagerGetPlayerTeam(attacker)
+		if attackerTeamName ~= nil then ---@cast attackerTeamData PVPGameTeam
+			local attackerParticipant = attackerTeamData.participants[attacker.id]
+			attackerParticipant.kills = attackerParticipant.kills + 1
+		end
+	end
+
+	PVPManagerSendToScriptableObject(true)
 end
 
 ---@param teamName string
@@ -230,7 +252,7 @@ function PVPManagerCreateSafeZone(position, radius, world)
 	PVPManagerSendToScriptableObject(true)
 end
 
----@param id integer
+---@param id integer|nil
 ---@param teamName string
 ---@param notify boolean
 ---@return boolean
@@ -288,6 +310,31 @@ function PVPManagerGetClosestSafeZone(position)
 	end
 
 	return closestSafeZone
+end
+
+---@param position Vec3
+---@return PVPSafeZone|nil
+function PVPManagerGetCollidingSafeZone(position)
+	for _, v in pairs(g_pvpSafeZones) do
+		local distance = (v.position - position):length()
+		if distance < v.radius then
+			return v
+		end
+	end
+end
+
+---@param teamName string
+---@return PVPSafeZone[]
+function PVPmanagerGetTeamSafeZones(teamName, world)
+	local output = {}
+
+	for _, v in pairs(g_pvpSafeZones) do
+		if v.world == world and v.teamName == teamName then
+			output[#output+1] = v
+		end
+	end
+
+	return output
 end
 
 function PVPManagerOnClientSafeZoneFixedUpdate(self, dt)

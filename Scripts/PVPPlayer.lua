@@ -161,7 +161,7 @@ function PVPPlayer.server_onRefresh( self )
 end
 
 function PVPPlayer.sv_init( self )
-	BasePlayer.sv_init( self )
+	PVPBasePlayer.sv_init( self )
 
 	self.sv.statsTimer = Timer()
 	self.sv.statsTimer:start( StatsTickRate )
@@ -182,7 +182,7 @@ function PVPPlayer.sv_n_onEvent( self, eventParams )
 end
 
 function PVPPlayer.client_onCreate( self )
-	BasePlayer.client_onCreate( self )
+	PVPBasePlayer.client_onCreate( self )
 	self.cl = self.cl or {}
 	if self.player == sm.localPlayer.getPlayer() then
 		if g_survivalHud then
@@ -218,7 +218,7 @@ function PVPPlayer.cl_init( self )
 end
 
 function PVPPlayer.client_onClientDataUpdate( self, data )
-	BasePlayer.client_onClientDataUpdate( self, data )
+	PVPBasePlayer.client_onClientDataUpdate( self, data )
 	self.player.clientPublicData.perks = data.stats.perks
 	if sm.localPlayer.getPlayer() == self.player then
 
@@ -320,7 +320,7 @@ local ToolTutorialMap = {
 }
 
 function PVPPlayer:client_onFixedUpdate(dt)
-	BasePlayer.client_onFixedUpdate( self, dt )
+	PVPBasePlayer.client_onFixedUpdate( self, dt )
 
 	if self.player == sm.localPlayer.getPlayer() then
 		if self.cl.stats then
@@ -351,7 +351,7 @@ function PVPPlayer:client_onFixedUpdate(dt)
 end
 
 function PVPPlayer:cl_localPlayerUpdate(dt)
-	BasePlayer.cl_localPlayerUpdate(self, dt)
+	PVPBasePlayer.cl_localPlayerUpdate(self, dt)
 
 	local character = self.player:getCharacter()
 	if character and not self.cl.isConscious then
@@ -536,8 +536,8 @@ function PVPPlayer:cl_localPlayerUpdate(dt)
 	end
 end
 
-function PVPPlayer.client_onInteract( self, character, state )
-	BasePlayer.client_onInteract( self, character, state )
+function PVPPlayer:client_onInteract(character, state)
+	PVPBasePlayer.client_onInteract( self, character, state )
 	if state == true then
 		if not self.cl.isConscious then
 			if self.cl.hasRevivalItem then
@@ -554,7 +554,7 @@ function PVPPlayer.client_onInteract( self, character, state )
 end
 
 function PVPPlayer.server_onFixedUpdate(self, dt)
-	BasePlayer.server_onFixedUpdate(self, dt)
+	PVPBasePlayer.server_onFixedUpdate(self, dt)
 
 	-- Delays the respawn so clients have time to fade to black
 	if self.sv.respawnDelayTimer then
@@ -815,6 +815,8 @@ local DamageSourceToEvent = {
 	["impact"] = "impact",
 	["fire"] = "fire",
 	["poison"] = "poison",
+	["explosion"] = "explosion",
+	["projectile"] = "shock",
 	-- custom
 	["scannerbot"] = "impact",
 	["minerbotprojectile"] = "shock",
@@ -837,6 +839,43 @@ local function GetDamageEvent( source )
 	return "impact"
 end
 
+local function PVPPlayerShowDeathMessage(self, sourceType, source)
+	if sourceType == "explosion" then
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromExplosion, self.player.name)
+	elseif sourceType == "projectile" or sourceType == "tapebotprojectile" or sourceType == "minerbotprojectile" then
+		local sourceType = type(source)
+		if sourceType == "Player" then
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPlayerProjectile, self.player.name, source.name)
+		elseif sourceType == "Unit" then
+			local unitSource = source ---@type Unit
+			-- Add some logic in here later
+
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPlayerProjectile, self.player.name, "Unit")
+		else
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromShapeProjectile, self.player.name)
+		end
+	elseif sourceType == "drown" then
+		-- Drowned while fighting with
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromDrowning, self.player.name)
+	elseif sourceType == "fire" then
+		-- Burned to death fighting with
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromBurning, self.player.name)
+	elseif sourceType == "fatigue" then
+		-- Died from fatigue while fighting with
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromFatigue, self.player.name)
+	elseif sourceType == "poison" then
+		print("POISON")
+	elseif sourceType == "radiation" then
+		print("RADIATION")
+	elseif sourceType == "impact" then
+		print(pvpmanager)
+	else
+
+	end
+
+	PVPManagerScorePlayerKill(self.player, source)
+end
+
 function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 	-- Cheat prevention
 	if type(damage) ~= "number" or (sourceType ~= nil and type(sourceType) ~= "string") then
@@ -848,12 +887,23 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 		return
 	end
 
-	if type(source) == "Player" then
-		local sourcePlayerTeam = PVPTeamManagerGetPlayerTeam(source)
-		local selfPlayerTeam = PVPTeamManagerGetPlayerTeam(self.player)
+	local character = self.player.character
+	if not sm.exists(character) then
+		return
+	end
 
-		if sourcePlayerTeam == selfPlayerTeam and g_pvpGameRules.enableFriendlyFire ~= true then
+	local selfTeam = PVPManagerGetPlayerTeam(self.player)
+	if selfTeam ~= nil then
+		local safeZone = PVPManagerGetCollidingSafeZone(character.worldPosition)
+		if safeZone ~= nil and safeZone.teamName == selfTeam then
 			return
+		end
+
+		if type(source) == "Player" then
+			local sourcePlayerTeam = PVPManagerGetPlayerTeam(source)
+			if sourcePlayerTeam == selfTeam and g_pvpGameRules.enableFriendlyFire ~= true then
+				return
+			end
 		end
 	end
 
@@ -863,11 +913,6 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 		else
 			return
 		end
-	end
-
-	local character = self.player.character
-	if not character or not sm.exists(character) then
-		return
 	end
 
 	if self.sv.damageCooldown:done() and self.sv.saved.isConscious then
@@ -888,6 +933,8 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 			character:setDowned( true )
 			sm.effect.playEffect( "Mechanic - Ko", character.worldPosition )
 			self:sv_dropCarryItem()
+
+			PVPPlayerShowDeathMessage(self, sourceType, source)
 		end
 
 		self.storage:save( self.sv.saved )
@@ -945,11 +992,11 @@ function PVPPlayer.sv_e_respawn( self )
 			end
 		end
 		self.sv.spawnparams.respawn = true
-		sm.event.sendToGame( "sv_e_respawn", { player = self.player } )
+		sm.event.sendToGame("sv_e_respawn", self.player)
 	end
 end
 
-function PVPPlayer.sv_n_tryRespawn( self )
+function PVPPlayer:sv_n_tryRespawn()
 	if not self.sv.saved.isConscious and not self.sv.respawnDelayTimer and not self.sv.respawnInteractionAttempted and not self.sv.spawnparams.warehouseEject then
 		self.sv.respawnInteractionAttempted = true
 		-- self.sv.respawnEndTimer = nil
@@ -1033,7 +1080,7 @@ function PVPPlayer.cl_n_respawned( self )
 end
 
 function PVPPlayer.cl_n_onEvent( self, data )
-	BasePlayer.cl_n_onEvent( self, data )
+	PVPBasePlayer.cl_n_onEvent( self, data )
 	if self.player == sm.localPlayer.getPlayer() and self.cl.stats.hp < MaxHp * 0.8 then
 		TutorialManager.Cl_TutorialEvent( TutorialEvent.HungerAndThirst )
 	end
@@ -1176,6 +1223,6 @@ function PVPPlayer.sv_clearPerks( self )
 end
 
 function PVPPlayer.client_onCancel( self )
-	BasePlayer.client_onCancel( self )
+	PVPBasePlayer.client_onCancel( self )
 	EffectManager.Cl_CancelAllCinematics()
 end

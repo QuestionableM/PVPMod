@@ -192,7 +192,7 @@ function GetMaterialAt( x, y, lod )
 	if maxDist >= BARRIER_END then
 		mat1 = 1.0
 	elseif maxDist >= BARRIER_START and maxDist <= BARRIER_END then
-		mat2, mat3, mat4, mat5, mat6, mat7, mat8 = 0, 0, 0, 0, 0, 0, 0, 0
+		mat2, mat3, mat4, mat5, mat6, mat7, mat8 = 0, 0, 0, 0, 0, 0, 0
 		local fade = ( maxDist - BARRIER_START ) / ( BARRIER_END - BARRIER_START )
 		mat1 = 1.0
 		mat2 = 1.0 - fade

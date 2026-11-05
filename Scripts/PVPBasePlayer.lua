@@ -131,6 +131,7 @@ local HurtEventToEffectName = {
 	["fatigue"   ] = "Mechanic - Hurthunger",
 	["shock"     ] = "Mechanic - Hurtshock",
 	["impact"    ] = "Mechanic - Hurt",
+	["explosion" ] = "Mechanic - Hurt",
 	["scannerbot"] = "Mechanic - Hurt",
 	["fire"      ] = "Mechanic - HurtFire",
 	["poison"    ] = "Mechanic - Hurtpoision",
@@ -258,7 +259,7 @@ function PVPBasePlayer:server_onProjectile(hitPos, hitTime, hitVelocity, _, atta
 	end
 
 	if OnProjectileAllowedAttackers[type(attacker)] ~= nil then
-		local source = "shock"
+		local source = "projectile"
 		if projectileUuid == projectile_tape or projectileUuid == projectile_bubblewrap then
 			source = "tapebotprojectile"
 		end
@@ -306,7 +307,7 @@ function PVPBasePlayer:server_onExplosion(center, _, _, damage, src, srcTypeUid)
 		return
 	end
 
-	local source = "impact"
+	local source = "explosion"
 	if srcTypeUid == unit_minerbot or srcTypeUid == ITEMS.obj_robotparts_minerbot_thruster then
 		source = "minerbotexplosion"
 	end

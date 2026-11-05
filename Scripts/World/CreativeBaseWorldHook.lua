@@ -15,6 +15,31 @@ function CreativeBaseWorldHook:server_onCreate()
     CreativeBaseWorld.server_onCreate(self)
 end
 
+function CreativeBaseWorldHook:sv_e_spawnNewCharacter(params)
+    local player = params.player
+    if type(player) ~= "Player" or not sm.exists(player) then
+        return
+    end
+
+    local spawnRayBegin = sm.vec3.new(params.x, params.y, 1024)
+    local spawnRayEnd = sm.vec3.new(params.x, params.y, -1024)
+
+    local oldCharacter = player.character
+    if not sm.exists(oldCharacter) then
+        oldCharacter = nil
+    end
+
+    local success, result = sm.physics.spherecast(spawnRayBegin, spawnRayEnd, 0.3, oldCharacter)
+    local pos
+    if success then
+        pos = sm.vec3.lerp( spawnRayBegin, spawnRayEnd, result.fraction ) + sm.vec3.new(0, 0, 0.4)
+    else
+        pos = sm.vec3.new(params.x, params.y, 100)
+    end
+
+    player:setCharacter(sm.character.createCharacter(player, self.world, pos))
+end
+
 function CreativeBaseWorldHook:server_onProjectile(hitPos, hitTime, hitVelocity, _, attacker, damage, userData, hitNormal, target, projectileUuid)
     if projectileUuid == projectile_clay and g_pvpGameRules.enableVoxelPlacement ~= true then
         return
@@ -58,36 +83,37 @@ function CreativeBaseWorldHook:client_onFixedUpdate(dt)
     CreativeBaseWorld.client_onFixedUpdate(self, dt)
 end
 
----@param caller Player|nil
+---@param caller Player
 ---@param distance integer
 ---@param filter integer
----@return boolean, RaycastResult
+---@return RaycastResult|nil
 local function MakeCallerRaycast(caller, distance, filter)
-    if type(caller) ~= "Player" or not sm.exists(caller) then return false, nil end
-
     local char = caller.character
-    if not sm.exists(char) then return false, nil end
+    if not sm.exists(char) then return end
 
-    return sm.physics.raycast(char.worldPosition, char.worldPosition + char.direction * distance, nil, filter)
+    local success, result = sm.physics.raycast(char.worldPosition, char.worldPosition + char.direction * distance, nil, filter)
+    if success then
+        return result
+    end
 end
 
 function CreativeBaseWorldHook:sv_e_createSafeZone(data, fakeCaller)
     if fakeCaller ~= nil then return end -- Cheating prevention
 
     local radius = sm.util.clamp(data.radius, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
-    local success, result = MakeCallerRaycast(data.caller, 100, sm.physics.filter.all - sm.physics.filter.character)
+    local rayResult = MakeCallerRaycast(data.caller, 100, sm.physics.filter.all - sm.physics.filter.character)
 
-    if success then
-        local closestAreaTrigger = PVPManagerGetClosestSafeZone(result.pointWorld)
+    if rayResult ~= nil then
+        local closestAreaTrigger = PVPManagerGetClosestSafeZone(rayResult.pointWorld)
         if closestAreaTrigger then
-            local distance = (closestAreaTrigger.position - result.pointWorld):length()
+            local distance = (closestAreaTrigger.position - rayResult.pointWorld):length()
             local safeRadius = closestAreaTrigger.radius + radius
             if distance <= safeRadius then
                 return
             end
         end
 
-        PVPManagerCreateSafeZone(result.pointWorld, radius, self.world)
+        PVPManagerCreateSafeZone(rayResult.pointWorld, radius, self.world)
         PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.SafeZoneCreated, g_pvpSafeZoneIdxCounter - 1)
     end
 end
@@ -95,9 +121,9 @@ end
 ---@param caller Player
 ---@return integer|nil
 local function GetSafeZoneIdFromView(caller)
-    local success, result = MakeCallerRaycast(caller, 100, sm.physics.filter.areaTrigger)
-    if success and result.type == "areaTrigger" then
-        local areaTrigger = result:getAreaTrigger()
+    local rayResult = MakeCallerRaycast(caller, 100, sm.physics.filter.areaTrigger)
+    if rayResult ~= nil and rayResult.type == "areaTrigger" then
+        local areaTrigger = rayResult:getAreaTrigger()
         if sm.exists(areaTrigger) then
             local safeZoneIdx = areaTrigger:getUserData()
             if type(safeZoneIdx) == "number" then
@@ -107,32 +133,38 @@ local function GetSafeZoneIdFromView(caller)
     end
 end
 
+---@param zone integer|string
+---@param caller Player
+---@return integer|nil
+local function ParseSafeZoneArgs(zone, caller)
+    if zone == "view" then
+        return GetSafeZoneIdFromView(caller)
+    else
+        return math.floor(tonumber(zone) or 0)
+    end
+end
+
 function CreativeBaseWorldHook:sv_e_deleteSafeZone(data, fakeCaller)
     if fakeCaller ~= nil then return end -- Cheating prevention
 
     local caller = data.caller
     if type(caller) ~= "Player" and not sm.exists(caller) then return end
 
-    local safeZoneIdx
-    if data.zone == "view" then
-        safeZoneIdx = GetSafeZoneIdFromView(caller)
-    else
-        safeZoneIdx = tonumber(data.zone)
-    end
-
+    local safeZoneIdx = ParseSafeZoneArgs(data.zone, caller)
     local safeZoneData = g_pvpSafeZones[safeZoneIdx]
+
     if safeZoneData == nil then
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneNotFound)
         return
     end
-
+    
+    local isCallerHost = caller == sm.player.getHostPlayer()
     local callerTeam, callerTeamData = PVPManagerGetPlayerTeam(caller)
-    if callerTeam == nil or callerTeamData.leader ~= caller then
+    if (callerTeam == nil or callerTeamData.leader ~= caller) and not isCallerHost then ---@diagnostic disable-line
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneDeleteOnlyHostOrLeader)
         return
     end
 
-    local isCallerHost = caller == sm.player.getHostPlayer()
     if safeZoneData.teamName ~= nil and safeZoneData.teamName ~= callerTeam and not isCallerHost then
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneDeleteAlreadyAssignedOnlyHostOrLeader)
         return
@@ -148,14 +180,9 @@ function CreativeBaseWorldHook:sv_e_assignSafeZone(data, fakeCaller)
     local caller = data.caller
     if type(caller) ~= "Player" and not sm.exists(caller) then return end
 
-    local safeZoneIdx
-    if data.zone == "view" then
-        safeZoneIdx = GetSafeZoneIdFromView(data.caller)
-    else
-        safeZoneIdx = tonumber(data.zone)
-    end
-
+    local safeZoneIdx = ParseSafeZoneArgs(data.zone, caller)
     local safeZoneData = g_pvpSafeZones[safeZoneIdx]
+
     if safeZoneData == nil then
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneNotFound)
         return
@@ -166,13 +193,13 @@ function CreativeBaseWorldHook:sv_e_assignSafeZone(data, fakeCaller)
         return
     end
 
+    local isCallerHost = caller == sm.player.getHostPlayer()
     local callerTeam, callerTeamData = PVPManagerGetPlayerTeam(caller)
-    if callerTeam == nil or callerTeamData.leader ~= caller then
+    if (callerTeam == nil or callerTeamData.leader ~= caller) and not isCallerHost then ---@diagnostic disable-line
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneAssignOnlyHostOrLeader)
         return
     end
 
-    local isCallerHost = caller == sm.player.getHostPlayer()
     if safeZoneData.teamName ~= nil and safeZoneData.teamName ~= callerTeam and not isCallerHost then
         PVPManagerShowMessageFromWorldScript(caller, LOCALIZATION_TAGS.SafeZoneAssignAlreadyAssignedOnlyHostOrLeader)
         return
