@@ -27,6 +27,7 @@ local TimeSyncInterval = 400
 ---@field enableVoxelPlacement boolean|nil
 ---@field enableLimitedInventory boolean|nil
 ---@field enableFriendlyFire boolean|nil
+---@field nicknameDisplayMode string|nil
 
 ---@class PVPPlayerKDStats
 ---@field player Player
@@ -69,7 +70,7 @@ function PVPGame:server_onCreate()
 
 	if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
 	if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
-	if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false, enableFriendlyFire = false } end
+	if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false, enableFriendlyFire = false, nicknameDisplayMode = "everyone" } end
 	if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
 	if self.sv.saved.safezones == nil then self.sv.saved.safezones = {} end
 	if self.sv.saved.safezoneidx == nil then self.sv.saved.safezoneidx = 1 end
@@ -162,6 +163,38 @@ function PVPGame:client_onFixedUpdate(dt)
 	if self.cl.compassEnabled ~= compassSetting then
 		self.cl.compassEnabled = compassSetting
 		self:cl_compassHudEnable( self.cl.compassEnabled )
+	end
+
+	local localPlayer = sm.localPlayer.getPlayer()
+	local localPlayerTeam = PVPManagerGetPlayerTeam(localPlayer)
+
+	local mode = g_pvpGameRules.nicknameDisplayMode
+
+	for k, v in pairs(sm.player.getAllPlayers()) do
+		if v ~= localPlayer then
+			local playerChar = v.character
+			if sm.exists(playerChar) then
+				local teamName, teamData = PVPManagerGetPlayerTeam(v)
+
+				local displayNicknameColor
+				if teamName ~= nil then ---@cast teamData PVPGameTeam
+					displayNicknameColor = sm.color.new(teamData.color)
+				end
+
+				local displayNickname
+				if mode == "everyone" then
+					displayNickname = true
+				elseif mode == "teamOnly" then
+					displayNickname = teamName ~= nil and localPlayerTeam == teamName
+				end
+
+				if displayNickname then
+					playerChar:setNameTag(v.name, displayNicknameColor)
+				else
+					playerChar:setNameTag("")
+				end
+			end
+		end
 	end
 end
 

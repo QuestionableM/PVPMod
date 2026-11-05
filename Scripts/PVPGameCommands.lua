@@ -442,9 +442,17 @@ local GameruleCommandTypes = {
 		type = GameruleCommandType.bool,
 		callback = function () sm.game.setLimitedInventory(g_pvpGameRules.enableLimitedInventory) end
 	},
+	["nicknameDisplayMode"] = {
+		type = GameruleCommandType.string,
+		availableFields = {
+			["everyone"] = true,
+			["teamOnly"] = true,
+			["nobody"] = true
+		}
+	},
 	["enableTumbling"] = { type = GameruleCommandType.bool },
 	["enableVoxelPlacement"] = { type = GameruleCommandType.bool },
-	["enableFriendlyFire"] = { type = GameruleCommandType.bool }
+	["enableFriendlyFire"] = { type = GameruleCommandType.bool },
 }
 
 CommandList["/gamerule"] = {
@@ -471,10 +479,16 @@ CommandList["/gamerule"] = {
 			finalValue = args[2]
 		end
 
+		if ruleData.availableFields ~= nil and ruleData.availableFields[finalValue] == nil then
+			return
+		end
+
 		self.sv.saved.gamerules[args[1]] = finalValue
 		self.storage:save(self.sv.saved)
 
 		g_pvpGameRules = self.sv.saved.gamerules
+		PVPManagerUpdateGameRules()
+
 		if type(ruleData.callback) == "function" then
 			ruleData.callback(self)
 		end

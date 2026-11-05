@@ -9,37 +9,50 @@ function PVPManager:server_onCreate()
 	g_pvpManager = self
 end
 
-function PVPManager:sv_e_updateTeamList(data, caller)
+function PVPManager:sv_e_updateGameRules(data, caller)
+	if data ~= nil or caller ~= nil then return end
+	self.network:setClientData({
+		gamerules = g_pvpGameRules
+	}, 2)
+end
+
+function PVPManager:sv_e_updateTeamList(data, caller, channel)
 	if data ~= nil or caller ~= nil then return end -- Cheating prevention
 	self.network:setClientData({
 		teams = g_pvpGameTeams,
 		safezones = PVPManagerGetPreparedSafeZones()
-	})
+	}, 1)
 end
 
-function PVPManager:client_onClientDataUpdate(data)
+function PVPManager:client_onClientDataUpdate(data, channel)
 	if not sm.isHost then
-		g_pvpGameTeams = data.teams
-
-		local checkedIds = {}
-		for k, v in pairs(data.safezones) do
-			if g_pvpSafeZones[k] == nil then
-				g_pvpSafeZones[k] = {} ---@diagnostic disable-line this is intentional behavior as we set the fields below
+		if channel == 1 then
+			print("PVP UPDATE")
+			g_pvpGameTeams = data.teams
+	
+			local checkedIds = {}
+			for k, v in pairs(data.safezones) do
+				if g_pvpSafeZones[k] == nil then
+					g_pvpSafeZones[k] = {} ---@diagnostic disable-line this is intentional behavior as we set the fields below
+				end
+	
+				g_pvpSafeZones[k].position = v.position
+				g_pvpSafeZones[k].radius = v.radius
+				g_pvpSafeZones[k].teamName = v.teamName
+				g_pvpSafeZones[k].world = v.world
+	
+				checkedIds[k] = true
 			end
-
-			g_pvpSafeZones[k].position = v.position
-			g_pvpSafeZones[k].radius = v.radius
-			g_pvpSafeZones[k].teamName = v.teamName
-			g_pvpSafeZones[k].world = v.world
-
-			checkedIds[k] = true
-		end
-
-		-- Find deleted zones
-		for k, v in pairs(g_pvpSafeZones) do
-			if checkedIds[k] == nil then
-				PVPManagerDestroySafeZoneFromId(k, false)
+	
+			-- Find deleted zones
+			for k, v in pairs(g_pvpSafeZones) do
+				if checkedIds[k] == nil then
+					PVPManagerDestroySafeZoneFromId(k, false)
+				end
 			end
+		elseif channel == 2 then
+			print("GAME RULE UPDATE")
+			g_pvpGameRules = data.gamerules
 		end
 	end
 end
@@ -58,6 +71,10 @@ function PVPManagerGetPreparedSafeZones()
 	end
 
 	return safeZonesTransferred
+end
+
+function PVPManagerUpdateGameRules()
+	sm.event.sendToScriptableObject(g_pvpManager.scriptableObject, "sv_e_updateGameRules")
 end
 
 ---@param notify boolean
