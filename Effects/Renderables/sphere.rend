@@ -1,0 +1,15 @@
+{
+	"lodList": [
+		{
+			"includes": [ "POSITION", "NORMAL", "UV0", "TANGENT" ],
+			"maxViewDistance": 500,
+			"mesh": "$CONTENT_DATA/Effects/Mesh/sphere.obj",
+			"subMeshList": [
+				{
+					"material": "Hologram",
+					"textureList": [ "$CHALLENGE_DATA/Effects/Textures/t_hologram_buildarea.tga", "", "" ]
+				}
+			]
+		}
+	]
+}

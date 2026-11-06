@@ -10,7 +10,7 @@
         },
 		"effectList": [
 			{
-				"name": "$CONTENT_DATA/Objects/Renderables/node_sphere.rend",
+				"name": "$CONTENT_DATA/Effects/Renderables/sphere.rend",
 				"offset": { "x": 0.0, "y": 0.0, "z": 0.0 },
 				"parameters": [ "minColor", "maxColor" ],
 				"type": "renderable"

@@ -378,7 +378,7 @@ function PVPManagerOnClientSafeZoneFixedUpdate(self, dt)
 				v.effect = newEffect
 			else
 				local fieldColor = PVPManagerGetTeamColor(v.teamName) or sm.color.new(1, 1, 1, 0.1)
-				v.effect:setParameter("maxColor", sm.color.new(fieldColor.r, fieldColor.g, fieldColor.b, 0.05))
+				v.effect:setParameter("maxColor", sm.color.new(fieldColor.r, fieldColor.g, fieldColor.b, 0.4))
 			end
 		end
 	end
