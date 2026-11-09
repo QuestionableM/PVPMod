@@ -863,6 +863,21 @@ local function GetDriverPlayerFromShape(shape)
 	return randomCharacter:getPlayer()
 end
 
+local DAMAGE_SOURCE_TO_GENERIC_TYPE =
+{
+	["explosion"] = "explosion",
+	["projectile"] = "projectile",
+	["tapebotprojectile"] = "projectile",
+	["minerbotprojectile"] = "projectile",
+	["drown"] = "drown",
+	["fire"] = "fire",
+	["fatigue"] = "fatigue",
+	["poison"] = "poison",
+	["radiation"] = "radiation",
+	["impact"] = "melee",
+	["shock"] = "shock"
+}
+
 local function PVPPlayerShowDeathMessage(self, sourceType, source)
 	local finalSource = source
 	if sourceType == "explosion" then
@@ -897,9 +912,9 @@ local function PVPPlayerShowDeathMessage(self, sourceType, source)
 		if source == nil then
 			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromFall, self.player.name)
 		elseif type(source) == "Shape" then ---@cast source Shape
-			sourcePlayer, isDriver = GetDriverPlayerFromShape(source)
+			sourcePlayer = GetDriverPlayerFromShape(source)
 			if sourcePlayer ~= nil then
-				PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollisionPlayer, self.player.name)
+				PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollisionPlayer, self.player.name, sourcePlayer.name)
 				finalSource = sourcePlayer
 			else
 				PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollision, self.player.name)
@@ -953,12 +968,34 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 		end
 	end
 
+	local finalDamage = damage
+	local genericType = DAMAGE_SOURCE_TO_GENERIC_TYPE[sourceType] or sourceType
+	if genericType == "explosion" then
+		finalDamage = finalDamage * g_pvpGameRules.explosionDamageMultiplier
+	elseif genericType == "shock" then
+		finalDamage = finalDamage * g_pvpGameRules.collisionDamageMultiplier
+	elseif genericType == "projectile" then
+		finalDamage = finalDamage * g_pvpGameRules.projectileDamageMultiplier
+	elseif genericType == "melee" then
+		finalDamage = finalDamage * g_pvpGameRules.meleeDamageMultiplier
+	elseif genericType == "fire" then
+		finalDamage = finalDamage * g_pvpGameRules.fireDamageMultiplier
+	elseif genericType == "poison" then
+		finalDamage = finalDamage * g_pvpGameRules.poisonDamageMultiplier
+	elseif genericType == "radiation" then
+		finalDamage = finalDamage * g_pvpGameRules.radiationDamageMultiplier
+	elseif genericType == "drown" then
+		finalDamage = finalDamage * g_pvpGameRules.drownDamageMultiplier
+	else
+		print(genericType)
+	end
+
 	if self.sv.damageCooldown:done() and self.sv.saved.isConscious then
-		self.sv.saved.stats.hp = math.max( self.sv.saved.stats.hp - damage, 0 )
+		self.sv.saved.stats.hp = math.max( self.sv.saved.stats.hp - finalDamage, 0 )
 		self.sv.recoveryInterruptionTimer:start( HpRecoveryInterruptionTicks )
 
 		if sourceType then
-			self.network:sendToClients("cl_n_onEvent", { event = GetDamageEvent( sourceType ), pos = character:getWorldPosition(), damage = damage * 0.01 })
+			self.network:sendToClients("cl_n_onEvent", { event = GetDamageEvent( sourceType ), pos = character:getWorldPosition(), damage = finalDamage * 0.01 })
 		else
 			self.player:sendCharacterEvent( "hit" )
 		end
@@ -971,7 +1008,6 @@ function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)
 			character:setDowned( true )
 			sm.effect.playEffect( "Mechanic - Ko", character.worldPosition )
 			self:sv_dropCarryItem()
-
 			PVPPlayerShowDeathMessage(self, sourceType, source)
 		end
 

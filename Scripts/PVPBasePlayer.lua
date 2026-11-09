@@ -311,7 +311,7 @@ function PVPBasePlayer:server_onExplosion(center, _, _, damage, src, srcTypeUid)
 	if srcTypeUid == unit_minerbot or srcTypeUid == ITEMS.obj_robotparts_minerbot_thruster then
 		source = "minerbotexplosion"
 	end
-	self:sv_takeDamage(damage, source)
+	self:sv_takeDamage(damage, source, nil, src)
 
 	if self.player.character:isTumbling() then
 		local knockbackDirection = ( self.player.character.worldPosition - center ):safeNormalize( sm.vec3.new( 0, 0, 1 ) )

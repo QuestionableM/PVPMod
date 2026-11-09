@@ -432,7 +432,7 @@ CommandList["/player"] = {
 	end
 }
 
-local GameruleCommandType = { bool = 1, string = 2, integer = 3 }
+local GameruleCommandType = { bool = 1, string = 2, integer = 3, number = 4 }
 local GameruleCommandTypes = {
 	["enableFire"] = {
 		type = GameruleCommandType.bool,
@@ -453,6 +453,14 @@ local GameruleCommandTypes = {
 	["enableTumbling"] = { type = GameruleCommandType.bool },
 	["enableVoxelPlacement"] = { type = GameruleCommandType.bool },
 	["enableFriendlyFire"] = { type = GameruleCommandType.bool },
+	["collisionDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["projectileDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["meleeDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["explosionDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["fireDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["poisonDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["radiationDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 },
+	["drownDamageMultiplier"] = { type = GameruleCommandType.number, min = 0, max = 100 }
 }
 
 CommandList["/gamerule"] = {
@@ -473,8 +481,13 @@ CommandList["/gamerule"] = {
 
 			finalValue = (args[2] == "1" or args[2] == "true")
 		elseif ruleData.type == GameruleCommandType.integer then
+			finalValue = math.floor(tonumber(args[2]) or 0)
+			if finalValue == nil then return end
+		elseif ruleData.type == GameruleCommandType.number then
 			finalValue = tonumber(args[2])
 			if finalValue == nil then return end
+
+			finalValue = sm.util.clamp(finalValue, ruleData.min, ruleData.max)
 		else
 			finalValue = args[2]
 		end

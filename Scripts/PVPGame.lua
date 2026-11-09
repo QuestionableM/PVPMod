@@ -28,6 +28,14 @@ local TimeSyncInterval = 400
 ---@field enableLimitedInventory boolean|nil
 ---@field enableFriendlyFire boolean|nil
 ---@field nicknameDisplayMode string|nil
+---@field collisionDamageMultiplier number|nil
+---@field projectileDamageMultiplier number|nil
+---@field meleeDamageMultiplier number|nil
+---@field explosionDamageMultiplier number|nil
+---@field fireDamageMultiplier number|nil
+---@field poisonDamageMultiplier number|nil
+---@field radiationDamageMultiplier number|nil
+---@field drownDamageMultiplier number|nil
 
 ---@class PVPPlayerKDStats
 ---@field player Player
@@ -70,7 +78,24 @@ function PVPGame:server_onCreate()
 
 	if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
 	if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
-	if self.sv.saved.gamerules == nil then self.sv.saved.gamerules = { enableFire = true, enableTumbling = false, enableVoxelPlacement = true, enableLimitedInventory = false, enableFriendlyFire = false, nicknameDisplayMode = "everyone" } end
+	if self.sv.saved.gamerules == nil then
+		self.sv.saved.gamerules = {
+			enableFire = true,
+			enableTumbling = false,
+			enableVoxelPlacement = true,
+			enableLimitedInventory = false,
+			enableFriendlyFire = false,
+			nicknameDisplayMode = "everyone",
+			collisionDamageMultiplier = 1,
+			projectileDamageMultiplier = 1,
+			meleeDamageMultiplier = 1,
+			explosionDamageMultiplier = 1,
+			fireDamageMultiplier = 1,
+			poisonDamageMultiplier = 1,
+			radiationDamageMultiplier = 1,
+			drownDamageMultiplier = 1
+		}
+	end
 	if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
 	if self.sv.saved.safezones == nil then self.sv.saved.safezones = {} end
 	if self.sv.saved.safezoneidx == nil then self.sv.saved.safezoneidx = 1 end
