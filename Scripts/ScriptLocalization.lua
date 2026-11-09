@@ -64,7 +64,14 @@ LOCALIZATION_TAGS = {
     DeathFromPlayerProjectile = 45,
     DeathFromDrowning = 46,
     DeathFromBurning = 47,
-    DeathFromFatigue = 48
+    DeathFromFatigue = 48,
+    DeathFromPoison = 49,
+    DeathFromRadiation = 50,
+    DeathFromImpact = 51,
+    DeathFromFall = 52,
+    DeathFromCollisionPlayer = 53,
+    DeathFromCollision = 54,
+    DeathFromUnknownCauses = 55
 }
 
 local LOCALIZATION_TABLE = {
@@ -267,6 +274,34 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.DeathFromFatigue] = {
         English = "#ffff00%s#ffffff died from fatigue",
         Russian = "#ffff00%s#ffffff умер от усталости"
+    },
+    [LOCALIZATION_TAGS.DeathFromPoison] = {
+        English = "#ffff00%s#ffffff died from poison",
+        Russian = "#ffff00%s#ffffff умер от отравления"
+    },
+    [LOCALIZATION_TAGS.DeathFromRadiation] = {
+        English = "#ffff00%s#ffffff took a deadly doze of radiation",
+        Russian = "#ffff00%s#ffffff получил смертельную дозу радиации"
+    },
+    [LOCALIZATION_TAGS.DeathFromImpact] = {
+        English = "#ffff00%s#ffffff got crushed to death",
+        Russian = "#ffff00%s#ffffff раздавило насмерть"
+    },
+    [LOCALIZATION_TAGS.DeathFromFall] = {
+        English = "#ffff00%s#ffffff fell to death",
+        Russian = "#ffff00%s#ffffff разбился насмерть"
+    },
+    [LOCALIZATION_TAGS.DeathFromCollisionPlayer] = {
+        English = "#ffff00%s#ffffff was crushed to death by #ffff00%s#ffffff",
+        Russian = "#ffff00%s#ffffff был раздавлен насмерть игроком #ffff00%s#ffffff"
+    },
+    [LOCALIZATION_TAGS.DeathFromCollision] = {
+        English = "#ffff00%s#ffffff was crushed to death",
+        Russian = "#ffff00%s#ffffff был раздавлен насмерть"
+    },
+    [LOCALIZATION_TAGS.DeathFromUnknownCauses] = {
+        English = "#ffff00%s#ffffff died from unknown causes",
+        Russian = "#ffff00%s#ffffff погиб по неизвестной причине"
     }
 }
 

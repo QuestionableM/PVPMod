@@ -839,18 +839,42 @@ local function GetDamageEvent( source )
 	return "impact"
 end
 
+---@param shape Shape
+---@return Player|nil
+local function GetDriverPlayerFromShape(shape)
+	local shapeBody = shape.body
+	if not sm.exists(shapeBody) then return nil end
+
+	-- Try to find the driver first
+	local seatedCharacters = shapeBody:getAllSeatedCharacter()
+	for k, v in pairs(seatedCharacters) do
+		if sm.exists(v) then
+			local lockSeat = v:getLockingInteractable()
+			if sm.exists(lockSeat) and (lockSeat:getType() == "steering" or lockSeat:hasSteering()) then
+				return v:getPlayer()
+			end
+		end
+	end
+
+	-- If the driver of the body couldn't be found we take a random character to assign a kill to
+	local randomCharacter = seatedCharacters[math.random(1, #seatedCharacters)]
+	if not sm.exists(randomCharacter) then return nil end
+
+	return randomCharacter:getPlayer()
+end
+
 local function PVPPlayerShowDeathMessage(self, sourceType, source)
+	local finalSource = source
 	if sourceType == "explosion" then
 		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromExplosion, self.player.name)
 	elseif sourceType == "projectile" or sourceType == "tapebotprojectile" or sourceType == "minerbotprojectile" then
-		local sourceType = type(source)
-		if sourceType == "Player" then
-			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPlayerProjectile, self.player.name, source.name)
-		elseif sourceType == "Unit" then
-			local unitSource = source ---@type Unit
-			-- Add some logic in here later
+		local sourceObjectType = type(source)
+		if sourceObjectType == "Player" or sourceObjectType == "Unit" then
+			if sourceObjectType == "Player" then
+				sourceObjectType = source.name
+			end
 
-			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPlayerProjectile, self.player.name, "Unit")
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPlayerProjectile, self.player.name, sourceObjectType)
 		else
 			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromShapeProjectile, self.player.name)
 		end
@@ -864,16 +888,30 @@ local function PVPPlayerShowDeathMessage(self, sourceType, source)
 		-- Died from fatigue while fighting with
 		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromFatigue, self.player.name)
 	elseif sourceType == "poison" then
-		print("POISON")
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromPoison, self.player.name)
 	elseif sourceType == "radiation" then
-		print("RADIATION")
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromRadiation, self.player.name)
 	elseif sourceType == "impact" then
-		print(pvpmanager)
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromImpact, self.player.name)
+	elseif sourceType == "shock" then
+		if source == nil then
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromFall, self.player.name)
+		elseif type(source) == "Shape" then ---@cast source Shape
+			sourcePlayer, isDriver = GetDriverPlayerFromShape(source)
+			if sourcePlayer ~= nil then
+				PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollisionPlayer, self.player.name)
+				finalSource = sourcePlayer
+			else
+				PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollision, self.player.name)
+			end
+		else
+			PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromCollision, self.player.name)
+		end
 	else
-
+		PVPManagerShowMessageFromWorldScript(nil, LOCALIZATION_TAGS.DeathFromUnknownCauses, self.player.name)
 	end
 
-	PVPManagerScorePlayerKill(self.player, source)
+	PVPManagerScorePlayerKill(self.player, finalSource)
 end
 
 function PVPPlayer:sv_takeDamage(damage, sourceType, typeUuid, source)

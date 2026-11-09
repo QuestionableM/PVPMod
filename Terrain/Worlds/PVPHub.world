@@ -1,0 +1,24 @@
+{
+	"cellData": [
+		{ "path": "$CONTENT_DATA/Terrain/Tiles/HubTile.tile", "offsetX": 0, "offsetY": 0, "rotation": 0, "x": -1, "y": -1 },
+		{ "path": "$CONTENT_DATA/Terrain/Tiles/HubTile.tile", "offsetX": 1, "offsetY": 0, "rotation": 0, "x": 0, "y": -1 },
+		{ "path": "$CONTENT_DATA/Terrain/Tiles/HubTile.tile", "offsetX": 0, "offsetY": 1, "rotation": 0, "x": -1, "y": 0 },
+		{ "path": "$CONTENT_DATA/Terrain/Tiles/HubTile.tile", "offsetX": 1, "offsetY": 1, "rotation": 0, "x": 0, "y": 0 }
+	],
+	"cornerData": [
+		{ "type": 0, "x": -1, "y": -1 },
+		{ "type": 0, "x": 0, "y": -1 },
+		{ "type": 0, "x": 1, "y": -1 },
+		{ "type": 0, "x": -1, "y": 0 },
+		{ "type": 0, "x": 0, "y": 0 },
+		{ "type": 0, "x": 1, "y": 0 },
+		{ "type": 0, "x": -1, "y": 1 },
+		{ "type": 0, "x": 0, "y": 1 },
+		{ "type": 0, "x": 1, "y": 1 }
+	],
+	"defaultRendersettings": "",
+	"portalData": [],
+	"version": 2,
+	"zoneData": [],
+	"zoneSettings": ""
+}
