@@ -7,12 +7,14 @@ SAFE_ZONE_MAX_RADIUS = 30
 
 function PVPManager:server_onCreate()
 	g_pvpManager = self
+	sm.event.sendToGame("sv_n_requestTeamManagerData")
 end
 
 function PVPManager:sv_e_updateGameRules(data, caller)
 	if data ~= nil or caller ~= nil then return end
 	self.network:setClientData({
-		gamerules = g_pvpGameRules
+		gamerules = g_pvpGameRules,
+		pvpEnabled = g_pvpEnabled
 	}, 2)
 end
 
@@ -53,6 +55,7 @@ function PVPManager:client_onClientDataUpdate(data, channel)
 		elseif channel == 2 then
 			print("GAME RULE UPDATE")
 			g_pvpGameRules = data.gamerules
+			g_pvpEnabled = data.pvpEnabled
 		end
 	end
 end
@@ -327,6 +330,21 @@ function PVPManagerGetClosestSafeZone(position)
 	end
 
 	return closestSafeZone
+end
+
+---@param position Vec3
+---@return boolean
+function PVPManagerIsWithinSafeZone(position, radius)
+	local closestAreaTrigger = PVPManagerGetClosestSafeZone(position)
+	if closestAreaTrigger then
+		local distance = (closestAreaTrigger.position - position):length()
+		local safeRadius = closestAreaTrigger.radius + radius
+		if distance <= safeRadius then
+			return true
+		end
+	end
+
+	return false
 end
 
 ---@param position Vec3

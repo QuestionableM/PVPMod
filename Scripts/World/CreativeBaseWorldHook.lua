@@ -4,10 +4,23 @@ dofile("$GAME_DATA/Scripts/game/worlds/CreativeBaseWorld.lua")
 CreativeBaseWorldHook = class(CreativeBaseWorld)
 
 local igniteSphereOrig = igniteSphereOrig or sm.fire.igniteSphere
-function sm.fire.igniteSphere(...)
+function sm.fire.igniteSphere(position, ...)
     if g_pvpGameRules.enableFire == true then
-        igniteSphereOrig(...)
+        if PVPManagerIsWithinSafeZone(position, 0) then
+            return
+        end
+
+        igniteSphereOrig(position, ...)
     end
+end
+
+local physicsExplodeOrig = physicsExplodeOrig or sm.physics.explode
+function sm.physics.explode(position, ...)
+    if PVPManagerIsWithinSafeZone(position, 0) then
+        return
+    end
+
+    physicsExplodeOrig(position, ...)
 end
 
 function CreativeBaseWorldHook:server_onCreate()
@@ -104,13 +117,8 @@ function CreativeBaseWorldHook:sv_e_createSafeZone(data, fakeCaller)
     local rayResult = MakeCallerRaycast(data.caller, 100, sm.physics.filter.all - sm.physics.filter.character)
 
     if rayResult ~= nil then
-        local closestAreaTrigger = PVPManagerGetClosestSafeZone(rayResult.pointWorld)
-        if closestAreaTrigger then
-            local distance = (closestAreaTrigger.position - rayResult.pointWorld):length()
-            local safeRadius = closestAreaTrigger.radius + radius
-            if distance <= safeRadius then
-                return
-            end
+        if not PVPManagerIsWithinSafeZone(rayResult.pointWorld, radius) then
+            return
         end
 
         PVPManagerCreateSafeZone(rayResult.pointWorld, radius, self.world)

@@ -371,7 +371,7 @@ function PVPPlayer:cl_localPlayerUpdate(dt)
 		self.cl.underwaterEffect:setPosition( character.worldPosition )
 	end
 
-	if character and self.cl.stats then
+	if character and self.cl.stats and g_pvpEnabled then
 		self.cl.statsAge = self.cl.statsAge + dt
 		local FlashTimeInterval = 0.9
 		self.cl.flashTimeFraction = self.cl.flashTimeFraction or 0
@@ -532,6 +532,14 @@ function PVPPlayer:cl_localPlayerUpdate(dt)
 		end
 		if self.cl.oxygenPanelGui then
 			self.cl.oxygenPanelGui:render( OxygenPanelGui.root )
+		end
+	else
+		if self.cl.oxygenPanelGui:isActive() then
+			self.cl.oxygenPanelGui:close()
+		end
+
+		if self.cl.statusPanelGui:isActive() then
+			self.cl.statusPanelGui:close()
 		end
 	end
 end

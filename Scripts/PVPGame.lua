@@ -99,11 +99,14 @@ function PVPGame:server_onCreate()
 	if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
 	if self.sv.saved.safezones == nil then self.sv.saved.safezones = {} end
 	if self.sv.saved.safezoneidx == nil then self.sv.saved.safezoneidx = 1 end
+	if self.sv.saved.pvpEnabled == nil then self.sv.saved.pvpEnabled = false end
+
 	g_pvpFreezeList = self.sv.saved.freezeList
 	g_pvpGameRules = self.sv.saved.gamerules
 	g_pvpGameTeams = self.sv.saved.teams
 	g_pvpSafeZones = self.sv.saved.safezones
 	g_pvpSafeZoneIdxCounter = self.sv.saved.safezoneidx
+	g_pvpEnabled = self.sv.saved.pvpEnabled
 
 	sm.game.setLimitedInventory(self.sv.saved.gamerules.enableLimitedInventory)
 
@@ -133,6 +136,13 @@ function PVPGame:server_onCreate()
 	self.sv.weatherManager = sm.scriptableObject.createScriptableObject( sm.uuid.new( "46e23051-c20b-4929-9df1-7f4f838a3802" ), { permanentForecast = "CloudyDay", resetForecast = true } )
 
 	self:loadCraftingRecipes()
+end
+
+function PVPGame:sv_n_requestTeamManagerData(data, caller)
+	if data == nil and caller == nil then
+		PVPManagerSendToScriptableObject(true)
+		PVPManagerUpdateGameRules()
+	end
 end
 
 function PVPGame:client_onCreate()

@@ -41,6 +41,9 @@ CommandList["/pvp"] = {
 		else
 			g_pvpEnabled = not g_pvpEnabled
 		end
+
+		PVPManagerShowMessageFromGameScript(self, nil, g_pvpEnabled and LOCALIZATION_TAGS.PVPEnabled or LOCALIZATION_TAGS.PVPDisabled)
+		PVPManagerUpdateGameRules()
 	end
 }
 
@@ -525,8 +528,14 @@ local function PVPGameDestroyWorld(self, world)
 end
 
 local CustomWorldNameToData = {
-	["Lupoglazoe"] = "$CONTENT_DATA/Terrain/Worlds/Lupoglazoe/Lupoglazoe.world",
-	["BeitHanun"] = "$CONTENT_DATA/Terrain/Worlds/BeitHanun/BeitHanun.world"
+	["AbandonedCity"] = "$CONTENT_DATA/Terrain/Worlds/Lupoglazoe/Lupoglazoe.world",
+	["RuinCity"] = "$CONTENT_DATA/Terrain/Worlds/BeitHanun/BeitHanun.world",
+	["Plains"] = "$CONTENT_DATA/Terrain/Worlds/Yaitsemotkovo/Yaitsemotkovo.world",
+	["Plains2"] = "$CONTENT_DATA/Terrain/Worlds/Bibori/Bibori.world",
+	["City"] = "$CONTENT_DATA/Terrain/Worlds/Klizmenno/Klizmenno.world",
+	["Desert"] = "$CONTENT_DATA/Terrain/Worlds/AbriganMain/AbriganMain.world",
+	["Fortress"] = "$CONTENT_DATA/Terrain/Worlds/Tverdozhopovo/Tverdozhopovo.world",
+	["Fortress2"] = "$CONTENT_DATA/Terrain/Worlds/EtoPechalno/EtoPechalno.world"
 }
 
 local ValidCreativeWorldSizes = {

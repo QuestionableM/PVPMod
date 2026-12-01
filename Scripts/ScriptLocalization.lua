@@ -71,7 +71,10 @@ LOCALIZATION_TAGS = {
     DeathFromFall = 52,
     DeathFromCollisionPlayer = 53,
     DeathFromCollision = 54,
-    DeathFromUnknownCauses = 55
+    DeathFromUnknownCauses = 55,
+
+    PVPEnabled = 56,
+    PVPDisabled = 57
 }
 
 local LOCALIZATION_TABLE = {
@@ -302,6 +305,14 @@ local LOCALIZATION_TABLE = {
     [LOCALIZATION_TAGS.DeathFromUnknownCauses] = {
         English = "#ffff00%s#ffffff died from unknown causes",
         Russian = "#ffff00%s#ffffff погиб по неизвестной причине"
+    },
+    [LOCALIZATION_TAGS.PVPEnabled] = {
+        English = "PVP Mode is enabled",
+        Russian = "Режим PVP включен"
+    },
+    [LOCALIZATION_TAGS.PVPDisabled] = {
+        English = "PVP Mode is disabled",
+        Russian = "Режим PVP выключен"
     }
 }
 
