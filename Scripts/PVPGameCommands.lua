@@ -580,7 +580,7 @@ CommandList["/createWorld"] = {
 		elseif args[1] == "survival" then
 			PVPGameDestroyWorld(self, self.sv.saved.world)
 
-			self.sv.saved.world = sm.world.createWorld("$SURVIVAL_DATA/Scripts/game/worlds/Overworld.lua", "Overworld")
+			self.sv.saved.world = sm.world.createWorld("$CONTENT_DATA/Scripts/World/OverworldHooked.lua", "OverworldHooked")
 			self.storage:save(self.sv.saved)
 
 			PVPGameTransferAllPlayers(self, self.sv.saved.world)
