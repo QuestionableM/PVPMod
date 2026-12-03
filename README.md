@@ -1,5 +1,8 @@
 # PVP Mod
+
 The independent PVP Custom Game the core idea of which is to provide an alternative to already existing solutions.
+
+[Русская версия](README_RU.md)
 
 # Command List
 
