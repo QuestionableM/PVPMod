@@ -52,7 +52,7 @@ CommandList["/pvp"] = {
 local function GetValidArgListFromKeys(tbl)
 	local output = {}
 
-	for k, v in pairs(tbl) do
+	for k, _ in pairs(tbl) do
 		output[#output+1] = k
 	end
 
