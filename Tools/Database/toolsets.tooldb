@@ -5,6 +5,8 @@
 		"$GAME_DATA/Tools/ToolSets/deprecated.json",
 		"$SURVIVAL_DATA/Tools/ToolSets/tools_shared.json",
 		"$SURVIVAL_DATA/Tools/ToolSets/spudguns.json",
-		"$SURVIVAL_DATA/Tools/ToolSets/carry.json"
+		"$SURVIVAL_DATA/Tools/ToolSets/carry.json",
+
+		"$CONTENT_DATA/Tools/Database/ToolSets/survival_tools.toolset"
 	]
 }
