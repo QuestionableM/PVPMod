@@ -244,7 +244,7 @@ local SafezoneOptions = {
 		callback = function (self, args, caller)
 			sm.event.sendToWorld(self.sv.saved.world, "sv_e_createSafeZone", {
 				caller = caller,
-				radius = sm.util.clamp(tonumber(args[2]) or SAFE_ZONE_DEFAULT_RADIUS, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
+				radius = sm.util.clamp(tonumber(args[1]) or SAFE_ZONE_DEFAULT_RADIUS, SAFE_ZONE_MIN_RADIUS, SAFE_ZONE_MAX_RADIUS)
 			})
 		end
 	},
