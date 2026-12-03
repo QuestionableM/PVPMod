@@ -1116,11 +1116,7 @@ function PVPPlayer.sv_e_onSpawnCharacter( self )
 	end
 	
 	if self.sv.saved.isNewPlayer or self.sv.spawnparams.respawn then
-		if self.sv.saved.isNewPlayer then
-			self.sv.saved.stats.hp = self.sv.saved.stats.maxhp
-		else
-			self.sv.saved.stats.hp = 30
-		end
+		self.sv.saved.stats.hp = self.sv.saved.stats.maxhp
 		self.sv.saved.isConscious = true
 		self.sv.saved.hasRevivalItem = false
 		self.sv.saved.isNewPlayer = false
