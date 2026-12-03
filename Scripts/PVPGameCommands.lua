@@ -520,6 +520,7 @@ CommandList["/gamerule"] = {
 }
 
 local function PVPGameTransferAllPlayers(self, world)
+	g_worldDestructionQueueStopped = true
     for _, v in pairs(sm.player.getAllPlayers()) do
 		self:sv_e_respawn(v)
     end
@@ -532,7 +533,7 @@ local function PVPGameDestroyWorld(self, world)
 		self.sv.worldDestructionQueue = {}
 	end
 
-	self.sv.worldDestructionQueue[#self.sv.worldDestructionQueue+1] = { world = world, tick = sm.game.getCurrentTick() }
+	self.sv.worldDestructionQueue[#self.sv.worldDestructionQueue+1] = { world = world, timeout = 15 }
 end
 
 local CustomWorldNameToData = {

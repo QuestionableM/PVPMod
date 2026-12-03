@@ -285,19 +285,20 @@ end
 
 function PVPGame:server_onFixedUpdate(dt)
 	-- Destroy old worlds after 30 seconds
-	if self.sv.worldDestructionQueue ~= nil then
-		local curTick = sm.game.getCurrentTick()
-
+	if self.sv.worldDestructionQueue ~= nil and g_worldDestructionQueueStopped == nil then
 		for i = #self.sv.worldDestructionQueue, 1, -1 do
 			local curWorldData = self.sv.worldDestructionQueue[i]
-			if curWorldData ~= nil and (curTick - curWorldData.tick) >= 1200 then
-				print("DESTROYING WORLD", curWorldData.world)
-
-				if curWorldData.world and sm.exists(curWorldData.world) then
-					curWorldData.world:destroy()
+			if curWorldData ~= nil then
+				curWorldData.timeout = curWorldData.timeout - dt
+				if curWorldData.timeout <= 0 then
+					print("DESTROYING WORLD", curWorldData.world)
+	
+					if curWorldData.world and sm.exists(curWorldData.world) then
+						curWorldData.world:destroy()
+					end
+	
+					self.sv.worldDestructionQueue[i] = nil
 				end
-
-				self.sv.worldDestructionQueue[i] = nil
 			end
 		end
 	end
