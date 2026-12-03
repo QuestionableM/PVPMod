@@ -26,6 +26,8 @@ local TimeSyncInterval = 400
 ---@field enableTumbling boolean|nil
 ---@field enableVoxelPlacement boolean|nil
 ---@field enableLimitedInventory boolean|nil
+---@field enableLimitedAmmo boolean|nil
+---@field enableLimitedFuel boolean|nil
 ---@field enableFriendlyFire boolean|nil
 ---@field nicknameDisplayMode string|nil
 ---@field collisionDamageMultiplier number|nil
@@ -79,23 +81,28 @@ function PVPGame:server_onCreate()
 	if self.sv.saved.banList == nil then self.sv.saved.banList = {} end
 	if self.sv.saved.freezeList == nil then self.sv.saved.freezeList = {} end
 	if self.sv.saved.gamerules == nil then
-		self.sv.saved.gamerules = {
-			enableFire = true,
-			enableTumbling = false,
-			enableVoxelPlacement = true,
-			enableLimitedInventory = false,
-			enableFriendlyFire = false,
-			nicknameDisplayMode = "everyone",
-			collisionDamageMultiplier = 1,
-			projectileDamageMultiplier = 1,
-			meleeDamageMultiplier = 1,
-			explosionDamageMultiplier = 1,
-			fireDamageMultiplier = 1,
-			poisonDamageMultiplier = 1,
-			radiationDamageMultiplier = 1,
-			drownDamageMultiplier = 1
-		}
+		self.sv.saved.gamerules = {}
 	end
+
+	if self.sv.saved.gamerules.enableFire == nil then self.sv.saved.gamerules.enableFire = true end
+	if self.sv.saved.gamerules.enableTumbling == nil then self.sv.saved.gamerules.enableTumbling = false end
+	if self.sv.saved.gamerules.enableVoxelPlacement == nil then self.sv.saved.gamerules.enableVoxelPlacement = true end
+	if self.sv.saved.gamerules.enableLimitedInventory == nil then self.sv.saved.gamerules.enableLimitedInventory = false end
+	if self.sv.saved.gamerules.enableLimitedAmmo == nil then self.sv.saved.gamerules.enableLimitedAmmo = false end
+	if self.sv.saved.gamerules.enableLimitedFuel == nil then self.sv.saved.gamerules.enableLimitedFuel = false end
+	if self.sv.saved.gamerules.enableFriendlyFire == nil then self.sv.saved.gamerules.enableFriendlyFire = false end
+	if self.sv.saved.gamerules.nicknameDisplayMode == nil then self.sv.saved.gamerules.nicknameDisplayMode = "everyone" end
+
+	-- Damage multipliers
+	if self.sv.saved.gamerules.collisionDamageMultiplier == nil then self.sv.saved.gamerules.collisionDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.projectileDamageMultiplier == nil then self.sv.saved.gamerules.projectileDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.meleeDamageMultiplier == nil then self.sv.saved.gamerules.meleeDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.explosionDamageMultiplier == nil then self.sv.saved.gamerules.explosionDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.fireDamageMultiplier == nil then self.sv.saved.gamerules.fireDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.poisonDamageMultiplier == nil then self.sv.saved.gamerules.poisonDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.radiationDamageMultiplier == nil then self.sv.saved.gamerules.radiationDamageMultiplier = 1 end
+	if self.sv.saved.gamerules.drownDamageMultiplier == nil then self.sv.saved.gamerules.drownDamageMultiplier = 1 end
+
 	if self.sv.saved.teams == nil then self.sv.saved.teams = {} end
 	if self.sv.saved.safezones == nil then self.sv.saved.safezones = {} end
 	if self.sv.saved.safezoneidx == nil then self.sv.saved.safezoneidx = 1 end
@@ -109,6 +116,8 @@ function PVPGame:server_onCreate()
 	g_pvpEnabled = self.sv.saved.pvpEnabled
 
 	sm.game.setLimitedInventory(self.sv.saved.gamerules.enableLimitedInventory)
+	sm.game.setEnableAmmoConsumption(self.sv.saved.gamerules.enableLimitedAmmo)
+	sm.game.setEnableFuelConsumption(self.sv.saved.gamerules.enableLimitedFuel)
 
 	self.sv.timeSyncTick = 0
 	self.sv.time = sm.storage.load(STORAGE_CHANNEL_TIME)

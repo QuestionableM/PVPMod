@@ -445,6 +445,14 @@ local GameruleCommandTypes = {
 		type = GameruleCommandType.bool,
 		callback = function () sm.game.setLimitedInventory(g_pvpGameRules.enableLimitedInventory) end
 	},
+	["enableLimitedAmmo"] = {
+		type = GameruleCommandType.bool,
+		callback = function () sm.game.setEnableAmmoConsumption(g_pvpGameRules.enableLimitedAmmo) end
+	},
+	["enableLimitedFuel"] = {
+		type = GameruleCommandType.bool,
+		callback = function () sm.game.setEnableFuelConsumption(g_pvpGameRules.enableLimitedFuel) end
+	},
 	["nicknameDisplayMode"] = {
 		type = GameruleCommandType.string,
 		availableFields = {
