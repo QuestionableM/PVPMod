@@ -117,7 +117,7 @@ function CreativeBaseWorldHook:sv_e_createSafeZone(data, fakeCaller)
     local rayResult = MakeCallerRaycast(data.caller, 100, sm.physics.filter.all - sm.physics.filter.character)
 
     if rayResult ~= nil then
-        if not PVPManagerIsWithinSafeZone(rayResult.pointWorld, radius) then
+        if PVPManagerIsWithinSafeZone(rayResult.pointWorld, radius) then
             return
         end
 
