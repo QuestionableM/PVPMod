@@ -1,18 +1,48 @@
 {
-	"dependencies": [
-		{ "fileId": 2996267103, "localId": "1c3f08db-bae3-443c-83cf-451c62d05d92", "name": "Soviet_houses" },
-		{ "fileId": 3263079791, "localId": "396d76ae-5178-4aa2-b527-ef2878082e93", "name": "Soviet_objects" },
-		{ "fileId": 3546024618, "localId": "2f0d5c77-5fb4-452d-b6f8-6d62ad573bb0", "name": "Assets SW" },
-		{ "fileId": 1686374919, "localId": "54ae755f-6c04-42b2-b6dc-e76b68ffb81d", "name": "SM Official Items Assets" },
-		{ "fileId": 1357816385, "localId": "4345e76b-f43a-4f9a-b2ea-0f11735e183c", "name": "Terrain Assets by sKITzo" },
-		{ "fileId": 1331879173, "localId": "740ff0f9-9700-4ace-a980-5099bd3807f4", "name": "Terrain Assets by Lord Pain" },
-		{ "fileId": 3547096631, "localId": "2c0b1e01-bba1-41af-81b3-adba9e1a9b8e", "name": "Destructive Panel-House Panels Pack" }
-   	],
-	"allow_add_mods": true,
-	"custom_icons": false,
-	"description": "This mod doesn't have a description",
-	"localId": "577f3945-dcfe-4b2d-9baf-5c631126feb4",
-	"name": "PVPGame",
-	"type": "Custom Game",
-	"version": 1
+	"allow_add_mods" : true,
+	"custom_icons" : false,
+	"dependencies" : 
+	[
+		{
+			"fileId" : 2996267103,
+			"localId" : "1c3f08db-bae3-443c-83cf-451c62d05d92",
+			"name" : "Soviet_houses"
+		},
+		{
+			"fileId" : 3263079791,
+			"localId" : "396d76ae-5178-4aa2-b527-ef2878082e93",
+			"name" : "Soviet_objects"
+		},
+		{
+			"fileId" : 3546024618,
+			"localId" : "2f0d5c77-5fb4-452d-b6f8-6d62ad573bb0",
+			"name" : "Assets SW"
+		},
+		{
+			"fileId" : 1686374919,
+			"localId" : "54ae755f-6c04-42b2-b6dc-e76b68ffb81d",
+			"name" : "SM Official Items Assets"
+		},
+		{
+			"fileId" : 1357816385,
+			"localId" : "4345e76b-f43a-4f9a-b2ea-0f11735e183c",
+			"name" : "Terrain Assets by sKITzo"
+		},
+		{
+			"fileId" : 1331879173,
+			"localId" : "740ff0f9-9700-4ace-a980-5099bd3807f4",
+			"name" : "Terrain Assets by Lord Pain"
+		},
+		{
+			"fileId" : 3547096631,
+			"localId" : "2c0b1e01-bba1-41af-81b3-adba9e1a9b8e",
+			"name" : "Destructive Panel-House Panels Pack"
+		}
+	],
+	"description" : "This mod doesn't have a description",
+	"fileId" : 3849303631,
+	"localId" : "577f3945-dcfe-4b2d-9baf-5c631126feb4",
+	"name" : "PVPGame",
+	"type" : "Custom Game",
+	"version" : 1
 }
